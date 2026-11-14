@@ -68,3 +68,7 @@
 - WireMock (`wiremock-spring-boot`) заменяет внешние HTTP-сервисы.
 - У каждого модуля свой `src/test/resources/application.yml`.
 - В тестах активно используется `@ParameterizedTest` с `@DisplayName` на русском.
+
+## Задачи в Planka
+
+Просьбы «создай карточку», «создай задачу», «перемести задачу», «запиши оплату» относятся к Planka. Как работать с карточками, описано в [docs/planka.md](docs/planka.md).
