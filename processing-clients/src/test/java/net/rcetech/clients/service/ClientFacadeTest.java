@@ -61,7 +61,7 @@ class ClientFacadeTest {
 
         SupportClientProjection actual = clientFacade.update(UUID.randomUUID(), new UpdateClientDTO(
                 null, null, null, null, null, null
-                )
+                , null)
         );
 
         verify(clientService, times(3)).update(any(), any(UpdateClientDTO.class));

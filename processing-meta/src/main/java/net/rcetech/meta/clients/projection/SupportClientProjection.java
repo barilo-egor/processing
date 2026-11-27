@@ -15,6 +15,8 @@ public interface SupportClientProjection {
     @JsonSerialize(using = InstantToMillisSerializer.class)
     Instant getRegisteredAt();
     String getCallbackUrl();
+    /** Валюта, в которой клиент работает (FiatCurrency из merchant-details). */
+    String getFiatCurrency();
     Integer getOrderTimeoutSeconds();
     BigDecimal getCommissionPercent();
     Integer getBalance();

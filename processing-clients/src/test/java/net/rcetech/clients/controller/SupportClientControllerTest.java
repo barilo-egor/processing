@@ -162,6 +162,11 @@ class SupportClientControllerTest {
             }
 
             @Override
+            public String getFiatCurrency() {
+                return null;
+            }
+
+            @Override
             public Integer getOrderTimeoutSeconds() {
                 return 900;
             }
@@ -413,7 +418,7 @@ class SupportClientControllerTest {
     @ValueSource(ints = {1001, 1500})
     @DisplayName("Метод должен вернуть 400 и не обновлять клиента, если комментарий длиннее 1000 символов.")
     void update_shouldReturnBadRequestIfCommentTooLong(int length) throws Exception {
-        String json = objectMapper.writeValueAsString(new UpdateClientDTO(null, null, null, "к".repeat(length), null, null));
+        String json = objectMapper.writeValueAsString(new UpdateClientDTO(null, null, null, "к".repeat(length), null, null, null));
         mockMvc.perform(patch("/api/support/client/" + UUID.randomUUID())
                         .header("Content-Type", "application/json")
                         .with(user("e6230b60-8b5b-4dd7-8c59-e29a827e12f6").roles(Role.ADMIN.name()))
@@ -430,7 +435,7 @@ class SupportClientControllerTest {
     void update_shouldAcceptCommentUpToLimit(int length) throws Exception {
         String comment = "к".repeat(length);
         UUID clientId = UUID.randomUUID();
-        String json = objectMapper.writeValueAsString(new UpdateClientDTO(null, null, null, comment, null, null));
+        String json = objectMapper.writeValueAsString(new UpdateClientDTO(null, null, null, comment, null, null, null));
         mockMvc.perform(patch("/api/support/client/" + clientId)
                         .header("Content-Type", "application/json")
                         .with(user("e6230b60-8b5b-4dd7-8c59-e29a827e12f6").roles(Role.ADMIN.name()))
@@ -611,6 +616,11 @@ class SupportClientControllerTest {
             @Override
             public String getCallbackUrl() {
                 return client.getCallbackUrl();
+            }
+
+            @Override
+            public String getFiatCurrency() {
+                return null;
             }
 
             @Override

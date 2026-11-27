@@ -7,6 +7,8 @@ import io.grpc.StatusRuntimeException;
 import io.grpc.protobuf.StatusProto;
 import lombok.extern.slf4j.Slf4j;
 import net.rcetech.api.dto.CreateOrderRequest;
+import net.rcetech.domain.model.clients.Client;
+import net.rcetech.domain.service.clients.ClientService;
 import net.rcetech.grpc.generated.ApiDetailsRequestServiceGrpc;
 import net.rcetech.grpc.generated.DetailsRequestGrpc;
 import net.rcetech.grpc.generated.DetailsResponseGrpc;
@@ -31,6 +33,8 @@ public class ApiMerchantDetailsGrpcService {
 
     private final DetailsMapper detailsMapper;
 
+    private final ClientService clientService;
+
     private final String applicationName;
 
     private final ApplicationEventPublisher eventPublisher;
@@ -39,10 +43,12 @@ public class ApiMerchantDetailsGrpcService {
 
     public ApiMerchantDetailsGrpcService(DetailsMapper detailsMapper,
                                          ApiDetailsRequestServiceGrpc.ApiDetailsRequestServiceBlockingStub detailsBlockingStub,
+                                         ClientService clientService,
                                          @Value("${spring.application.name}") String applicationName,
                                          ApplicationEventPublisher eventPublisher) {
         this.detailsBlockingStub = detailsBlockingStub;
         this.detailsMapper = detailsMapper;
+        this.clientService = clientService;
         this.applicationName = applicationName;
         this.eventPublisher = eventPublisher;
     }
@@ -70,6 +76,11 @@ public class ApiMerchantDetailsGrpcService {
             if (Objects.nonNull(clientOrderRequest.userId())) {
                 detailsRequestGrpcBuilder.setUserId(clientOrderRequest.userId());
             }
+            // Валюта сделки = валюта клиента; merchant-details отфильтрует мерчантов другой валюты.
+            clientService.findById(clientId)
+                    .map(Client::getFiatCurrency)
+                    .filter(currency -> currency != null && !currency.isBlank())
+                    .ifPresent(detailsRequestGrpcBuilder::setFiatCurrency);
             DetailsResponseGrpc grpcResponse = context.call(() -> detailsBlockingStub
                     .withDeadlineAfter(timeoutSeconds - 2, TimeUnit.SECONDS)
                     .detailsRequest(detailsRequestGrpcBuilder.build()));

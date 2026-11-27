@@ -24,6 +24,8 @@ message DetailsRequestGrpc {
   repeated string request_method = 5;
   string owner_id = 6;
   string initiator_app = 7;
+  // Валюта сделки; пусто — считается RUB (совместимость со старыми серверами)
+  optional string fiat_currency = 8;
 }
 
 message DetailsResponseGrpc {

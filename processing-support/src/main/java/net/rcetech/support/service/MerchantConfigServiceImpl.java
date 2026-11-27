@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -20,6 +21,12 @@ import java.util.UUID;
 @Service
 @Profile("!merchant-details-stub")
 public class MerchantConfigServiceImpl implements MerchantConfigService {
+
+    /** Бизнес-статусы, текст которых предназначен сотруднику (валидация в merchant-details). */
+    private static final Set<io.grpc.Status.Code> EXPECTED_STATUSES = Set.of(
+            io.grpc.Status.Code.FAILED_PRECONDITION,
+            io.grpc.Status.Code.INVALID_ARGUMENT,
+            io.grpc.Status.Code.NOT_FOUND);
 
     private final ApiMerchantConfigServiceGrpc.ApiMerchantConfigServiceBlockingStub configBlockingStub;
 
@@ -45,8 +52,8 @@ public class MerchantConfigServiceImpl implements MerchantConfigService {
     }
 
     @Override
-    public MerchantConfigResponseDTO update(Long id, MerchantConfigUpdateDTO updateDTO) {
-        UpdateApiMerchantConfigItemGrpc request = merchantConfigMapper.updateDtoToGrpc(id, updateDTO);
+    public MerchantConfigResponseDTO update(Long id, MerchantConfigUpdateDTO updateDTO, String ownerId, String ownerFiatCurrency) {
+        UpdateApiMerchantConfigItemGrpc request = merchantConfigMapper.updateDtoToGrpc(id, updateDTO, ownerId, ownerFiatCurrency);
         try {
             ApiMerchantConfigItemGrpc response = configBlockingStub.update(request);
             return merchantConfigMapper.grpcToDto(response);
@@ -65,8 +72,15 @@ public class MerchantConfigServiceImpl implements MerchantConfigService {
     private RuntimeException mapGrpcException(Exception ex, String operation) {
         Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
         if (cause instanceof StatusRuntimeException statusEx) {
-            log.error("Системная gRPC ошибка от api-merchant-details при {}: код={}",
-                    operation, statusEx.getStatus().getCode());
+            String description = statusEx.getStatus().getDescription();
+            log.error("Системная gRPC ошибка от api-merchant-details при {}: код={}, описание={}",
+                    operation, statusEx.getStatus().getCode(), description);
+            // Сотруднику показываем текст только бизнес-ошибок валидации; детали
+            // внутренних/сетевых сбоев остаются в логе.
+            if (description != null && !description.isBlank()
+                    && EXPECTED_STATUSES.contains(statusEx.getStatus().getCode())) {
+                return new BaseException(description, statusEx);
+            }
             return new BaseException("gRPC service error", statusEx);
         }
         log.error("Непредвиденная ошибка сети при вызове gRPC ({})", operation, ex);

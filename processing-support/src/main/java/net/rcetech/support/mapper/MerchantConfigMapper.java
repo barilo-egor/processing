@@ -43,7 +43,9 @@ public class MerchantConfigMapper {
                 response.getMerchant().isBlank() ? null : Merchant.valueOf(response.getMerchant()),
                 response.hasMaxAmount() ? response.getMaxAmount().getValue() : null,
                 response.hasMinAmount() ? response.getMinAmount().getValue() : null,
-                response.hasMerchantOrder() ? response.getMerchantOrder().getValue() : null
+                response.hasMerchantOrder() ? response.getMerchantOrder().getValue() : null,
+                response.hasCurrency() ? response.getCurrency() : null,
+                response.hasFamily() ? response.getFamily() : null
         );
     }
 
@@ -54,9 +56,16 @@ public class MerchantConfigMapper {
      * @param updateDTO поля для обновления (только non-null попадают в запрос)
      * @return gRPC-запрос обновления
      */
-    public UpdateApiMerchantConfigItemGrpc updateDtoToGrpc(Long id, MerchantConfigUpdateDTO updateDTO) {
+    public UpdateApiMerchantConfigItemGrpc updateDtoToGrpc(Long id, MerchantConfigUpdateDTO updateDTO,
+                                                           String ownerId, String ownerFiatCurrency) {
         UpdateApiMerchantConfigItemGrpc.Builder builder = UpdateApiMerchantConfigItemGrpc.newBuilder()
                 .setId(id);
+        if (ownerId != null && !ownerId.isBlank()) {
+            builder.setOwnerId(ownerId);
+        }
+        if (ownerFiatCurrency != null && !ownerFiatCurrency.isBlank()) {
+            builder.setOwnerFiatCurrency(ownerFiatCurrency);
+        }
 
         if (updateDTO.isOn() != null) {
             builder.setIsOn(BoolValue.of(updateDTO.isOn()));

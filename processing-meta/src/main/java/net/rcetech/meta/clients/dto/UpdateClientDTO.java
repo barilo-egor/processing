@@ -1,6 +1,7 @@
 package net.rcetech.meta.clients.dto;
 
 import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -23,5 +24,7 @@ public record UpdateClientDTO(
         Set<RequestMethod> methods,
         @Size(max = 1000, message = "должно содержать не более 1000 символов") String comment,
         @Positive(message = "должно быть больше нуля") Integer minWithdrawalAmount,
-        Boolean ipRestrictionEnabled
+        Boolean ipRestrictionEnabled,
+        @Pattern(regexp = "RUB|KZT", message = "поддерживаются только RUB и KZT")
+        String fiatCurrency
 ) {}

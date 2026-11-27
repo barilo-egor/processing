@@ -69,7 +69,7 @@ class MerchantConfigServiceImplTest {
                 .build();
 
         var expectedResponse = List.of(
-                new MerchantConfigResponseDTO(configId, true, testMerchant, 10_000, 100, 1)
+                new MerchantConfigResponseDTO(configId, true, testMerchant, 10_000, 100, 1, "RUB", "ALFA_TEAM")
         );
 
         when(configBlockingStub.findAll(grpcRequest)).thenReturn(grpcResponse);
@@ -127,13 +127,13 @@ class MerchantConfigServiceImplTest {
                 .setMinAmount(Int32Value.of(200))
                 .build();
 
-        var expectedResponse = new MerchantConfigResponseDTO(configId, true, testMerchant, 5_000, 200, 1);
+        var expectedResponse = new MerchantConfigResponseDTO(configId, true, testMerchant, 5_000, 200, 1, "RUB", "ALFA_TEAM");
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
-        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
+        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse, null);
         when(merchantConfigMapper.grpcToDto(grpcResponse)).thenReturn(expectedResponse);
 
-        var result = service.update(configId, updateDTO);
+        var result = service.update(configId, updateDTO, null, null);
 
         assertThat(result)
                 .isNotNull()
@@ -146,7 +146,7 @@ class MerchantConfigServiceImplTest {
                     assertThat(dto.minAmount()).isEqualTo(200);
                 });
 
-        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO);
+        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO, null, null);
         verify(configBlockingStub).update(grpcRequest);
         verify(merchantConfigMapper).grpcToDto(grpcResponse);
     }
@@ -165,17 +165,38 @@ class MerchantConfigServiceImplTest {
                 .setId(configId)
                 .build();
 
-        var expectedResponse = new MerchantConfigResponseDTO(configId, false, testMerchant, 3_000, null, 1);
+        var expectedResponse = new MerchantConfigResponseDTO(configId, false, testMerchant, 3_000, null, 1, "RUB", "ALFA_TEAM");
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(expectedGrpcRequest);
-        when(configBlockingStub.update(expectedGrpcRequest)).thenReturn(grpcResponse);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(expectedGrpcRequest);
+        when(configBlockingStub.update(expectedGrpcRequest)).thenReturn(grpcResponse, null);
         when(merchantConfigMapper.grpcToDto(grpcResponse)).thenReturn(expectedResponse);
 
-        service.update(configId, updateDTO);
+        service.update(configId, updateDTO, null, null);
 
-        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO);
+        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO, null, null);
         verify(configBlockingStub).update(expectedGrpcRequest);
         verify(merchantConfigMapper).grpcToDto(grpcResponse);
+    }
+
+    @Test
+    void shouldSurfaceDescription_forBusinessValidationError_whenUpdate() {
+        var updateDTO = new MerchantConfigUpdateDTO(true, null, null, null, null);
+
+        var grpcRequest = UpdateApiMerchantConfigItemGrpc.newBuilder()
+                .setId(configId)
+                .setIsOn(BoolValue.of(true))
+                .build();
+
+        var grpcException = io.grpc.Status.FAILED_PRECONDITION
+                .withDescription("Мерчант EXTASY_PAY работает в RUB, а валюта API-клиента — KZT. Включение отклонено.")
+                .asRuntimeException();
+
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, "RUB")).thenReturn(grpcRequest);
+        when(configBlockingStub.update(grpcRequest)).thenThrow(grpcException);
+
+        assertThatThrownBy(() -> service.update(configId, updateDTO, null, "RUB"))
+                .isInstanceOf(BaseException.class)
+                .hasMessage("Мерчант EXTASY_PAY работает в RUB, а валюта API-клиента — KZT. Включение отклонено.");
     }
 
     @Test
@@ -207,10 +228,10 @@ class MerchantConfigServiceImplTest {
                 .withDescription("Internal server error")
                 .asRuntimeException();
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
         when(configBlockingStub.update(grpcRequest)).thenThrow(grpcException);
 
-        assertThatThrownBy(() -> service.update(configId, updateDTO))
+        assertThatThrownBy(() -> service.update(configId, updateDTO, null, null))
                 .isInstanceOf(BaseException.class)
                 .hasMessage("gRPC service error");
     }
@@ -245,10 +266,10 @@ class MerchantConfigServiceImplTest {
                 .withDescription("Access denied")
                 .asRuntimeException();
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
         when(configBlockingStub.update(grpcRequest)).thenThrow(grpcException);
 
-        assertThatThrownBy(() -> service.update(configId, updateDTO))
+        assertThatThrownBy(() -> service.update(configId, updateDTO, null, null))
                 .isInstanceOf(BaseException.class)
                 .hasMessage("gRPC service error");
     }
@@ -285,10 +306,10 @@ class MerchantConfigServiceImplTest {
                 .withCause(new java.net.ConnectException("Connection refused"))
                 .asRuntimeException();
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
         when(configBlockingStub.update(grpcRequest)).thenThrow(networkException);
 
-        assertThatThrownBy(() -> service.update(configId, updateDTO))
+        assertThatThrownBy(() -> service.update(configId, updateDTO, null, null))
                 .isInstanceOf(BaseException.class)
                 .hasMessage("System connection error");
     }
@@ -318,10 +339,10 @@ class MerchantConfigServiceImplTest {
                 .setMinAmount(Int32Value.of(50))
                 .build();
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
         when(configBlockingStub.update(grpcRequest)).thenThrow(new RuntimeException("Unexpected error"));
 
-        assertThatThrownBy(() -> service.update(configId, updateDTO))
+        assertThatThrownBy(() -> service.update(configId, updateDTO, null, null))
                 .isInstanceOf(BaseException.class)
                 .hasMessage("System connection error");
     }
@@ -356,11 +377,11 @@ class MerchantConfigServiceImplTest {
                 .setId(configId)
                 .build();
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
-        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
+        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse, null);
         when(merchantConfigMapper.grpcToDto(grpcResponse)).thenReturn(null);
 
-        var result = service.update(configId, updateDTO);
+        var result = service.update(configId, updateDTO, null, null);
 
         assertThat(result).isNull();
     }
@@ -384,13 +405,13 @@ class MerchantConfigServiceImplTest {
                 .setMinAmount(Int32Value.of(150))
                 .build();
 
-        var expectedResponse = new MerchantConfigResponseDTO(configId, true, testMerchant, 8_000, 150, 1);
+        var expectedResponse = new MerchantConfigResponseDTO(configId, true, testMerchant, 8_000, 150, 1, "RUB", "ALFA_TEAM");
 
-        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO)).thenReturn(grpcRequest);
-        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse);
+        when(merchantConfigMapper.updateDtoToGrpc(configId, updateDTO, null, null)).thenReturn(grpcRequest);
+        when(configBlockingStub.update(grpcRequest)).thenReturn(grpcResponse, null);
         when(merchantConfigMapper.grpcToDto(grpcResponse)).thenReturn(expectedResponse);
 
-        var result = service.update(configId, updateDTO);
+        var result = service.update(configId, updateDTO, null, null);
 
         assertThat(result)
                 .isNotNull()
@@ -403,7 +424,7 @@ class MerchantConfigServiceImplTest {
                     assertThat(dto.minAmount()).isEqualTo(150);
                 });
 
-        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO);
+        verify(merchantConfigMapper).updateDtoToGrpc(configId, updateDTO, null, null);
         verify(configBlockingStub).update(grpcRequest);
         verify(merchantConfigMapper).grpcToDto(grpcResponse);
     }

@@ -118,6 +118,13 @@ public class Client implements Persistable<UUID> {
     private Integer minWithdrawalAmount;
 
     /**
+     * Валюта, в которой клиент работает (имя FiatCurrency из merchant-details).
+     * Мерчанты другой валюты нельзя включить клиенту.
+     */
+    @Column(nullable = false)
+    private String fiatCurrency = "RUB";
+
+    /**
      * Ограничивать ли запросы клиента белым списком IP-адресов.
      */
     @Column(nullable = false)

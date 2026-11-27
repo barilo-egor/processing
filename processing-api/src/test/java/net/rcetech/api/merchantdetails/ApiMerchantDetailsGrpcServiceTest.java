@@ -5,6 +5,7 @@ import io.grpc.inprocess.InProcessChannelBuilder;
 import io.grpc.inprocess.InProcessServerBuilder;
 import io.grpc.stub.StreamObserver;
 import net.rcetech.api.dto.CreateOrderRequest;
+import net.rcetech.domain.service.clients.ClientService;
 import net.rcetech.grpc.generated.ApiDetailsRequestServiceGrpc;
 import net.rcetech.grpc.generated.DetailsGrpc;
 import net.rcetech.grpc.generated.DetailsRequestGrpc;
@@ -53,14 +54,18 @@ class ApiMerchantDetailsGrpcServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
+    @Mock
+    private ClientService clientService;
+
     private ApiMerchantDetailsGrpcService apiMerchantDetailsGrpcService;
 
     @BeforeEach
     void setUp() {
         lenient().when(detailsBlockingStub.withDeadlineAfter(anyLong(), any(TimeUnit.class)))
                 .thenReturn(detailsBlockingStub);
+        lenient().when(clientService.findById(any(UUID.class))).thenReturn(Optional.empty());
         apiMerchantDetailsGrpcService =  new ApiMerchantDetailsGrpcService(
-                detailsMapper, detailsBlockingStub, "processing", eventPublisher
+                detailsMapper, detailsBlockingStub, clientService, "processing", eventPublisher
         );
     }
 
@@ -355,7 +360,7 @@ class ApiMerchantDetailsGrpcServiceTest {
                     }).build().start();
             channel = InProcessChannelBuilder.forName(serverName).directExecutor().build();
             service = new ApiMerchantDetailsGrpcService(detailsMapper,
-                    ApiDetailsRequestServiceGrpc.newBlockingStub(channel), "processing", eventPublisher);
+                    ApiDetailsRequestServiceGrpc.newBlockingStub(channel), clientService, "processing", eventPublisher);
         }
 
         ApiMerchantDetailsGrpcService service() {

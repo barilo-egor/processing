@@ -373,7 +373,7 @@ class ClientServiceTest {
         }
         UpdateClientDTO updateClientDTO = new UpdateClientDTO(
                 null, null, null, null, null, null
-        );
+        , null);
         assertThrows(BadRequestException.class,
                 () -> clientService.update(id, updateClientDTO));
     }
@@ -383,7 +383,7 @@ class ClientServiceTest {
     void update_shouldNotUpdateFieldsIfNull() {
         UpdateClientDTO updateClientDTO = new UpdateClientDTO(
                 null, null, null, null, null, null
-        );
+        , null);
         Client client = new Client();
         UUID clientId = UUID.randomUUID();
         client.setId(clientId);
@@ -426,7 +426,7 @@ class ClientServiceTest {
                 .collect(Collectors.toSet());
         UpdateClientDTO updateClientDTO = new UpdateClientDTO(
                 commissionPercent, orderTimeoutSeconds, methods, comment, minWithdrawalAmount, ipRestrictionEnabled
-        );
+        , null);
         clientService.update(id, updateClientDTO);
         Client updated = clientRepository.findById(id).orElseThrow(IllegalStateException::new);
         assertAll(
@@ -459,7 +459,7 @@ class ClientServiceTest {
         assertNotNull(client.getId());
 
         clientService.update(client.getId(), new UpdateClientDTO(
-                null, null, Set.of(), null, null, null)
+                null, null, Set.of(), null, null, null, null)
         );
         Client updated = clientRepository.findById(client.getId()).orElseThrow(IllegalStateException::new);
         assertTrue(updated.getMethods().isEmpty());

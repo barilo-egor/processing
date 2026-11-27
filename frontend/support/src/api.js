@@ -234,8 +234,11 @@ export const api = {
 
   merchantConfigs: (clientId) =>
       request(`${SUPPORT_API}/merchant-config/${encodeURIComponent(clientId)}`),
-  updateMerchantConfig: (id, body) =>
-      request(`${SUPPORT_API}/merchant-config/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  /* clientId передаётся параметром: бэк берёт из него валюту клиента для проверки валюты мерчанта. */
+  updateMerchantConfig: (id, body, clientId) =>
+      request(`${SUPPORT_API}/merchant-config/${encodeURIComponent(id)}`, {
+        method: 'PATCH', body, params: clientId ? { clientId } : undefined,
+      }),
 
   /* Заявки на вывод всех клиентов. Возвращает { items, total, totalPages }.
      Сортировка по умолчанию — новые сверху (по ТЗ); params.sort её заменяет. */

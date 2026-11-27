@@ -55,12 +55,12 @@ class InvalidDetailsEventListenerTest {
     @DisplayName("Слушатель должен отключить мерчанта клиенту и создать инцидент.")
     void invalidDetailsReceived_shouldDisableMerchantAndCreateIncident() {
         when(merchantConfigService.findAll(CLIENT_ID)).thenReturn(List.of(
-                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1),
-                new MerchantConfigResponseDTO(2L, true, Merchant.PAYSCROW_TRANSGRAN, 5000, 1, 2)));
+                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS"),
+                new MerchantConfigResponseDTO(2L, true, Merchant.PAYSCROW_TRANSGRAN, 5000, 1, 2, "RUB", "PAYSCROW")));
 
         listener.invalidDetailsReceived(event(Merchant.PAYSCROW_TRANSGRAN));
 
-        verify(merchantConfigService).update(2L, new MerchantConfigUpdateDTO(false, null, null, null, null));
+        verify(merchantConfigService).update(2L, new MerchantConfigUpdateDTO(false, null, null, null, null), null, null);
         verify(eventPublisher).publishEvent(incident(Merchant.PAYSCROW_TRANSGRAN, "мерчант отключён"));
     }
 
@@ -68,11 +68,11 @@ class InvalidDetailsEventListenerTest {
     @DisplayName("Если настройки мерчанта у клиента нет, слушатель должен создать инцидент без отключения.")
     void invalidDetailsReceived_shouldCreateIncidentIfConfigNotFound() {
         when(merchantConfigService.findAll(CLIENT_ID)).thenReturn(List.of(
-                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1)));
+                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS")));
 
         listener.invalidDetailsReceived(event(Merchant.PAYSCROW_TRANSGRAN));
 
-        verify(merchantConfigService, never()).update(anyLong(), any());
+        verify(merchantConfigService, never()).update(anyLong(), any(), any(), any());
         verify(eventPublisher).publishEvent(incident(Merchant.PAYSCROW_TRANSGRAN,
                 "настройка мерчанта у клиента не найдена"));
     }

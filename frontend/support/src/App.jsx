@@ -1427,6 +1427,7 @@ function ClientCard({ client, methods, onClose, onUpdated, onDeleted, onCopy, sh
     comment: client.comment ?? '',
     methods: Array.isArray(client.methods) ? client.methods : [],
     ipRestriction: Boolean(client.ipRestrictionEnabled),
+    fiat: client.fiatCurrency || 'RUB',
   });
 
   const [form, setForm] = useState(initial);
@@ -1480,7 +1481,8 @@ function ClientCard({ client, methods, onClose, onUpdated, onDeleted, onCopy, sh
   useEffect(() => { setForm(initial()); setErrors({}); },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [client.id, client.commissionPercent, client.orderTimeoutSeconds,
-        client.minWithdrawalAmount, client.comment, client.ipRestrictionEnabled, methodsKey]);
+        client.minWithdrawalAmount, client.comment, client.ipRestrictionEnabled,
+        client.fiatCurrency, methodsKey]);
 
   // Раскрыт ли список методов: Escape тогда закрывает только его.
   const [methodsOpen, setMethodsOpen] = useState(false);
@@ -1548,6 +1550,9 @@ function ClientCard({ client, methods, onClose, onUpdated, onDeleted, onCopy, sh
     const was = [...(client.methods || [])].sort().join(',');
     const now = [...form.methods].sort().join(',');
     if (was !== now) body.methods = form.methods;
+
+    // Валюта клиента: определяет, каких мерчантов можно клиенту включать.
+    if (form.fiat !== (client.fiatCurrency ?? 'RUB')) body.fiatCurrency = form.fiat;
 
     // Ограничение белого списка IP: шлём, только если переключатель изменили.
     if (form.ipRestriction !== Boolean(client.ipRestrictionEnabled)) body.ipRestrictionEnabled = form.ipRestriction;
@@ -1718,6 +1723,20 @@ function ClientCard({ client, methods, onClose, onUpdated, onDeleted, onCopy, sh
                 </span>
                 <span>{form.ipRestriction ? 'Включено' : 'Выключено'}</span>
               </label>
+            </div>
+
+            {/* ---------- Валюта клиента: определяет, каких мерчантов можно включать ---------- */}
+            <div className="client-switch">
+              <span className="eyebrow" id="client-fiat-label">Валюта клиента</span>
+              <select
+                  aria-labelledby="client-fiat-label"
+                  value={form.fiat}
+                  disabled={saving}
+                  onChange={(e) => setField('fiat', e.target.value)}
+              >
+                <option value="RUB">RUB</option>
+                <option value="KZT">KZT</option>
+              </select>
             </div>
 
             {/* ---------- Комментарий: во всю ширину под блоками ---------- */}
@@ -2045,6 +2064,7 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');   // что набрано в поле
   const [applied, setApplied] = useState(''); // что применено кнопкой
+  const [family, setFamily] = useState('');   // фильтр по семейству; '' — все
   const [moving, setMoving] = useState(false);  // идёт сохранение очерёдности
   const [armedId, setArmedId] = useState(null); // строка, взятая за «ручку»
   const [dragId, setDragId] = useState(null);   // строка, которую тащим
@@ -2076,7 +2096,7 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
 
   const toggleOn = async (row) => {
     try {
-      const updated = await api.updateMerchantConfig(row.id, { isOn: !row.isOn });
+      const updated = await api.updateMerchantConfig(row.id, { isOn: !row.isOn }, client?.id);
       applyRow(updated && typeof updated === 'object' ? updated : { ...row, isOn: !row.isOn });
       showToast(!row.isOn ? 'Мерчант включён' : 'Мерчант отключён', 'success');
     } catch (e) {
@@ -2095,7 +2115,7 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
     if (n === Number(row[field])) return null; // без изменений — молча закрываем
 
     try {
-      const updated = await api.updateMerchantConfig(row.id, { [field]: n });
+      const updated = await api.updateMerchantConfig(row.id, { [field]: n }, client?.id);
       applyRow(updated && typeof updated === 'object' ? updated : { ...row, [field]: n });
       showToast('Изменения сохранены', 'success');
       return null;
@@ -2120,7 +2140,7 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
     setRows(next);
     setMoving(true);
     try {
-      await api.updateMerchantConfig(row.id, { merchantOrder, swap });
+      await api.updateMerchantConfig(row.id, { merchantOrder, swap }, client?.id);
       await load(client.id, true);
     } catch (e) {
       setRows(prev);
@@ -2174,9 +2194,11 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
     );
   }
 
-  const list = applied
-      ? rows.filter((r) => String(r.merchant || '').toLowerCase().includes(applied.toLowerCase()))
-      : rows;
+  // Семейства из справочника commons: группируем мерчантов по family для навигации.
+  const families = [...new Set(rows.map((r) => r.family).filter(Boolean))].sort();
+  const list = rows
+      .filter((r) => !family || r.family === family)
+      .filter((r) => !applied || String(r.merchant || '').toLowerCase().includes(applied.toLowerCase()));
   const canReorder = list.length > 1;
   const rowIndex = (r) => rows.findIndex((x) => x.id === r.id);
 
@@ -2187,6 +2209,9 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
             <div className="chip-label">Клиент</div>
             <div className="chip-name">{client.username}</div>
             <div className="chip-id mono">{client.id}</div>
+            {client.fiatCurrency && (
+              <div className="chip-label mono">Валюта клиента: {client.fiatCurrency}</div>
+            )}
           </div>
           <button type="button" className="btn btn-secondary" onClick={() => onPickClient(null)}>
             Другой клиент
@@ -2204,12 +2229,25 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
                   onKeyDown={(e) => e.key === 'Enter' && setApplied(search.trim())}
               />
             </div>
+            <div className="field">
+              <label htmlFor="m-family">Семейство</label>
+              <select
+                  id="m-family"
+                  value={family}
+                  onChange={(e) => setFamily(e.target.value)}
+              >
+                <option value="">Все семейства</option>
+                {families.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="filter-actions">
             <button type="button" className="btn btn-primary" onClick={() => setApplied(search.trim())}>
               <i className="fa-solid fa-magnifying-glass" /> Поиск
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => { setSearch(''); setApplied(''); }}>
+            <button type="button" className="btn btn-secondary" onClick={() => { setSearch(''); setApplied(''); setFamily(''); }}>
               Сбросить
             </button>
             <RefreshButton onClick={() => client?.id && load(client.id)} loading={loading} />
@@ -2232,6 +2270,8 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
                     <th className="c-order" title="Очерёдность" aria-label="Очерёдность" />
                     <th className="c-act">Вкл.</th>
                     <th>Мерчант</th>
+                    <th title="Семейство мерчантов">Семейство</th>
+                    <th title="Валюта мерчанта">Валюта</th>
                     <th className="c-right">Мин. сумма</th>
                     <th className="c-right">Макс. сумма</th>
                     <th className="c-move" title="Очерёдность" aria-label="Очерёдность" />
@@ -2274,6 +2314,8 @@ function MerchantsSection({ client, merchants, showToast, onPickClient }) {
                           </label>
                         </td>
                         <td>{merchants.find((m) => m.name === r.merchant)?.displayName || r.merchant || '—'}</td>
+                        <td className="mono">{r.family || '—'}</td>
+                        <td className="mono">{r.currency || '—'}</td>
                         <AmountCell row={r} field="minAmount" onSave={saveAmount} />
                         <AmountCell row={r} field="maxAmount" onSave={saveAmount} />
                         {/* Кнопки вверх/вниз — как в вебаппе «Управление мерчантами» */}

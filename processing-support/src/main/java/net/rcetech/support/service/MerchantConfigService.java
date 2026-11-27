@@ -21,5 +21,5 @@ public interface MerchantConfigService {
      * @param updateDTO объект, содержащий обновляемые поля
      * @return обновленную конфигурацию
      */
-    MerchantConfigResponseDTO update(Long id, MerchantConfigUpdateDTO updateDTO);
+    MerchantConfigResponseDTO update(Long id, MerchantConfigUpdateDTO updateDTO, String ownerId, String ownerFiatCurrency);
 }

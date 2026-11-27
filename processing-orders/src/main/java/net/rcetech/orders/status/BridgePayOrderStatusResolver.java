@@ -14,6 +14,7 @@ public class BridgePayOrderStatusResolver implements OrderStatusResolver {
         return Set.of(
                 Merchant.ALFA_TEAM, Merchant.ALFA_TEAM_QR, Merchant.ALFA_TEAM_WT,
                 Merchant.DEORA, Merchant.DEORA_LOW_CHECK, Merchant.DEORA_PDF, Merchant.DEORA_SIM,
+                Merchant.EXTASY_PAY, Merchant.EXTASY_PAY_PDF, Merchant.EXTASY_PAY_QR_NSPK, Merchant.EXTASY_PAY_QR_VIET,
                 Merchant.GEO_TRANSFER,
                 Merchant.ONYX_PAY,
                 Merchant.ROSTRAST,

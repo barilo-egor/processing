@@ -41,8 +41,21 @@ class MerchantConfigControllerTest {
     @MockitoBean
     private ClientRegistrationRepository clientRegistrationRepository;
 
+    @MockitoBean
+    private net.rcetech.domain.service.clients.ClientService clientService;
+
+    private static final java.util.UUID CLIENT_ID = java.util.UUID.randomUUID();
+
     @Autowired
     private MockMvc mockMvc;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUpClient() {
+        var client = new net.rcetech.domain.model.clients.Client();
+        client.setFiatCurrency("RUB");
+        org.mockito.Mockito.when(clientService.findById(org.mockito.ArgumentMatchers.any(java.util.UUID.class)))
+                .thenReturn(java.util.Optional.of(client));
+    }
 
     @RepeatedTest(value = 2)
     @DisplayName("Метод должен вызвать метод сервиса.")
@@ -80,13 +93,14 @@ class MerchantConfigControllerTest {
     @DisplayName("Метод должен вернуть 400, если сумма или очерёдность не больше нуля.")
     void update_shouldReturn400IfNotPositive(Long id, String field, int value) throws Exception {
         mockMvc.perform(patch("/api/support/merchant-config/" + id)
+                .queryParam("clientId", CLIENT_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"" + field + "\": " + value + "}")
                         .with(user(UUID.randomUUID().toString()).roles(Role.ADMIN.name()))
                         .with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.description").value("Поле «" + field + "» должно быть больше нуля."));
-        verify(merchantConfigService, never()).update(anyLong(), any());
+        verify(merchantConfigService, never()).update(anyLong(), any(), any(), any());
     }
 
     @ParameterizedTest
@@ -99,11 +113,12 @@ class MerchantConfigControllerTest {
     @DisplayName("Метод должен передать изменение в сервис, если значение больше нуля.")
     void update_shouldCallServiceIfPositive(Long id, String field, int value) throws Exception {
         mockMvc.perform(patch("/api/support/merchant-config/" + id)
+                .queryParam("clientId", CLIENT_ID.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"" + field + "\": " + value + "}")
                         .with(user(UUID.randomUUID().toString()).roles(Role.ADMIN.name()))
                         .with(csrf()))
                 .andExpect(status().isOk());
-        verify(merchantConfigService).update(eq(id), any());
+        verify(merchantConfigService).update(eq(id), any(), any(), any());
     }
 }

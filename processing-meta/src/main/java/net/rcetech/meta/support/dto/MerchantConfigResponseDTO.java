@@ -8,5 +8,7 @@ public record MerchantConfigResponseDTO(
         Merchant merchant,
         Integer maxAmount,
         Integer minAmount,
-        Integer merchantOrder
+        Integer merchantOrder,
+        String currency,
+        String family
 ) {}

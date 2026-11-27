@@ -21,7 +21,7 @@ class MerchantConfigMapperTest {
     @DisplayName("Должен передать в gRPC-запрос новую очерёдность и признак обмена местами.")
     void updateDtoToGrpc_shouldMapOrderAndSwap(long id, int merchantOrder, boolean swap) {
         UpdateApiMerchantConfigItemGrpc grpc = mapper.updateDtoToGrpc(
-                id, new MerchantConfigUpdateDTO(null, null, null, merchantOrder, swap));
+                id, new MerchantConfigUpdateDTO(null, null, null, merchantOrder, swap), null, null);
 
         assertThat(grpc.getId()).isEqualTo(id);
         assertThat(grpc.getNewOrder().getValue()).isEqualTo(merchantOrder);
@@ -37,7 +37,7 @@ class MerchantConfigMapperTest {
     @DisplayName("Не должен заполнять признак обмена местами, если он не передан.")
     void updateDtoToGrpc_shouldNotSetSwapIfNull(long id, int merchantOrder) {
         UpdateApiMerchantConfigItemGrpc grpc = mapper.updateDtoToGrpc(
-                id, new MerchantConfigUpdateDTO(null, null, null, merchantOrder, null));
+                id, new MerchantConfigUpdateDTO(null, null, null, merchantOrder, null), null, null);
 
         assertThat(grpc.getNewOrder().getValue()).isEqualTo(merchantOrder);
         assertThat(grpc.hasSwap()).isFalse();
