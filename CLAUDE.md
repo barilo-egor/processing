@@ -35,7 +35,7 @@
 - Spring-профили (см. README и `net.rcetech.meta.Profiles`):
   - `dev`: допускает значения `ddl-auto`, отличные от `validate`, и запуск без отдельного порта actuator (`management.server.port`).
   - `disable-security`: всё открыто без авторизации, заголовок `Test-User: <keycloakId>;ROLE_X` подставляет principal.
-  - `md-test-callback`, `mh-test`: заглушки внешних микросервисов merchant-details и merchant-history.
+  - `mh-test`: заглушка микросервиса merchant-history.
 - Изменения схемы БД — только Flyway-миграциями в `processing-domain/src/main/resources/database/migration` (`ddl-auto: validate`).
 
 ## Архитектура
@@ -68,3 +68,7 @@
 - WireMock (`wiremock-spring-boot`) заменяет внешние HTTP-сервисы.
 - У каждого модуля свой `src/test/resources/application.yml`.
 - В тестах активно используется `@ParameterizedTest` с `@DisplayName` на русском.
+
+## Задачи в Planka
+
+Просьбы «создай карточку», «создай задачу», «перемести задачу», «запиши оплату» относятся к Planka. Как работать с карточками, описано в [docs/planka.md](docs/planka.md).
