@@ -3244,14 +3244,15 @@ function IncidentsSection({ incidentStatuses, incidentTypes, orderStatuses, merc
 /* Текст описания с подставленными значениями.
    В description плейсхолдеры вида ${key}; значение берётся из data[key]
    и выводится отдельной меткой с копированием. Ключа нет в data —
-   оставляем плейсхолдер как есть, чтобы было видно, чего не хватает. */
+   оставляем плейсхолдер как есть, чтобы было видно, чего не хватает.
+   Пустой merchant выводится как «Неизвестный». */
 function IncidentText({ template, data, onCopy }) {
   if (!template) return <span className="dim">—</span>;
   const parts = String(template).split(/\$\{([^}]+)\}/);
   const renderValue = (key) => {
     const value = data?.[key];
     if (value === undefined || value === null || value === '') {
-      return <span className="mono dim">{`\${${key}}`}</span>;
+      return <span className="mono dim">{key === 'merchant' ? 'Неизвестный' : `\${${key}}`}</span>;
     }
     return (
         <span className="inc-chip" title="Скопировать" onClick={() => onCopy(value)}>
