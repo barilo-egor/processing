@@ -8,7 +8,7 @@ import net.rcetech.grpc.generated.UpdateApiMerchantConfigItemGrpc;
 import net.rcetech.meta.support.dto.MerchantConfigResponseDTO;
 import net.rcetech.meta.support.dto.MerchantConfigUpdateDTO;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public class MerchantConfigMapper {
         return new MerchantConfigResponseDTO(
                 response.getId(),
                 response.hasIsOn() ? response.getIsOn().getValue() : null,
-                response.getMerchant().isBlank() ? null : Merchant.valueOf(response.getMerchant()),
+                response.getMerchant().isBlank() ? null : ProviderAccount.valueOf(response.getMerchant()),
                 response.hasMaxAmount() ? response.getMaxAmount().getValue() : null,
                 response.hasMinAmount() ? response.getMinAmount().getValue() : null,
                 response.hasMerchantOrder() ? response.getMerchantOrder().getValue() : null,

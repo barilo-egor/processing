@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -110,10 +110,10 @@ class OrderFacadeTest {
     }
 
     Order createNewOrder() {
-        return createNewOrder(Merchant.ALFA_TEAM, UUID.randomUUID().toString());
+        return createNewOrder(ProviderAccount.ALFA_TEAM, UUID.randomUUID().toString());
     }
 
-    Order createNewOrder(Merchant merchant, String merchantOrderId) {
+    Order createNewOrder(ProviderAccount merchant, String merchantOrderId) {
         Client client = new Client();
         client.setId(UUID.randomUUID());
         client.setUsername("test" + client.getId());
@@ -237,7 +237,7 @@ class OrderFacadeTest {
             "FIAT_CUT,ONLY_PAYS,123456"
     })
     @DisplayName("Метод должен найти ордер своего мерчанта, если merchant order id совпадает у разных мерчантов.")
-    void getOrderByIdOrMerchantOrderId_shouldFindOrderOfMerchant(Merchant merchant, Merchant otherMerchant,
+    void getOrderByIdOrMerchantOrderId_shouldFindOrderOfMerchant(ProviderAccount merchant, ProviderAccount otherMerchant,
                                                                   String merchantOrderId) {
         Order order = createNewOrder(merchant, merchantOrderId);
         Order otherOrder = createNewOrder(otherMerchant, merchantOrderId);
@@ -254,7 +254,7 @@ class OrderFacadeTest {
             "FIAT_CUT,ONLY_PAYS"
     })
     @DisplayName("Метод не должен находить ордер по merchant order id другого мерчанта.")
-    void getOrderByIdOrMerchantOrderId_shouldNotFindOrderOfOtherMerchant(Merchant merchant, Merchant otherMerchant) {
+    void getOrderByIdOrMerchantOrderId_shouldNotFindOrderOfOtherMerchant(ProviderAccount merchant, ProviderAccount otherMerchant) {
         Order order = createNewOrder(merchant, UUID.randomUUID().toString());
 
         assertTrue(orderFacade.getOrderByIdOrMerchantOrderId(otherMerchant, order.getMerchantOrderId()).isEmpty());
@@ -266,8 +266,8 @@ class OrderFacadeTest {
             "FIAT_CUT,ONLY_PAYS"
     })
     @DisplayName("Метод должен найти ордер по id только для его мерчанта.")
-    void getOrderByIdOrMerchantOrderId_shouldFindOrderByIdOnlyForItsMerchant(Merchant merchant,
-                                                                               Merchant otherMerchant) {
+    void getOrderByIdOrMerchantOrderId_shouldFindOrderByIdOnlyForItsMerchant(ProviderAccount merchant,
+                                                                               ProviderAccount otherMerchant) {
         Order order = createNewOrder(merchant, UUID.randomUUID().toString());
 
         assertEquals(order.getId(), orderFacade.getOrderByIdOrMerchantOrderId(merchant, order.getId().toString())
@@ -282,7 +282,7 @@ class OrderFacadeTest {
             "EXTASY_PAY,EXTASY_PAY_QR_VIET"
     })
     @DisplayName("Метод должен найти ордер мерчанта по КБ под именем другого мерчанта его семейства.")
-    void getOrderByIdOrMerchantOrderId_shouldFindOrderOfMerchantFamily(Merchant merchant, Merchant callbackMerchant) {
+    void getOrderByIdOrMerchantOrderId_shouldFindOrderOfMerchantFamily(ProviderAccount merchant, ProviderAccount callbackMerchant) {
         Order order = createNewOrder(merchant, UUID.randomUUID().toString());
 
         assertEquals(order.getId(), orderFacade.getOrderByIdOrMerchantOrderId(callbackMerchant,

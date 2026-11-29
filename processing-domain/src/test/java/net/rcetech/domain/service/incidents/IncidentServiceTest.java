@@ -40,7 +40,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -301,7 +301,7 @@ class IncidentServiceTest {
             "3c8e1f5a-7b2d-4a9e-b6c0-4d1e8f2a5b97,TIMEOUT,DISPUTE,DEORA,DISPUTE,1790262057999"
     })
     @DisplayName("Метод должен записать в данные поля события: статусы ордера описаниями, остальные enum именами, без времени ошибки и типа.")
-    void save_shouldSerializeEventFields(UUID orderId, OrderStatus statusFrom, OrderStatus statusTo, Merchant merchant,
+    void save_shouldSerializeEventFields(UUID orderId, OrderStatus statusFrom, OrderStatus statusTo, ProviderAccount merchant,
                                          String merchantOrderStatus, long errorTimestamp) {
         OrderStatusTransitionRejectedEvent event = new OrderStatusTransitionRejectedEvent(orderId, statusFrom, statusTo,
                 merchant, merchantOrderStatus, errorTimestamp);

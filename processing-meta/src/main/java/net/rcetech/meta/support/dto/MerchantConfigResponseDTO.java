@@ -1,11 +1,11 @@
 package net.rcetech.meta.support.dto;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 public record MerchantConfigResponseDTO(
         Long id,
         Boolean isOn,
-        Merchant merchant,
+        ProviderAccount merchant,
         Integer maxAmount,
         Integer minAmount,
         Integer merchantOrder,

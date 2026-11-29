@@ -38,7 +38,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.KafkaContainer;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Duration;
 import java.util.List;
@@ -145,7 +145,7 @@ class MerchantCallbackConsumerTest {
             """)
     @DisplayName("Метод должен сохранить КБ до его обработки, даже если обработка завершилась ошибкой.")
     void callback_shouldSaveCallbackBeforeResolving(String merchantOrderId, String status, String statusDescription,
-                                                    Merchant merchant) {
+                                                    ProviderAccount merchant) {
         doThrow(new RuntimeException("Ошибка обработки КБ")).when(orderCallbackResolver).resolve(any());
         String message = String.format(CALLBACK_JSON_TEMPLATE, merchantOrderId, status, statusDescription, merchant);
         callbackProducer.send(new ProducerRecord<>(CALLBACK_TOPIC, merchantOrderId, message));
@@ -209,7 +209,7 @@ class MerchantCallbackConsumerTest {
             """)
     @DisplayName("Метод должен передать КБ в метод сервиса.")
     void callback_shouldPassCallbackToServiceMethod(String merchantOrderId, String status, String statusDescription,
-                                                    Merchant merchant) {
+                                                    ProviderAccount merchant) {
         String message = String.format(CALLBACK_JSON_TEMPLATE, merchantOrderId, status, statusDescription, merchant);
         callbackProducer.send(new ProducerRecord<>(CALLBACK_TOPIC, merchantOrderId, message));
         ArgumentCaptor<MerchantCallbackEvent> captor = ArgumentCaptor.forClass(MerchantCallbackEvent.class);
@@ -233,7 +233,7 @@ class MerchantCallbackConsumerTest {
             """)
     @DisplayName("Метод должен создать инцидент, если при обработке КБ произошла ошибка.")
     void callback_shouldCreateIncidentIfCantResolveCallback(String merchantOrderId, String status,
-                                                            String statusDescription, Merchant merchant) {
+                                                            String statusDescription, ProviderAccount merchant) {
         doThrow(new RuntimeException("Ошибка обработки КБ")).when(orderCallbackResolver).resolve(any());
         String message = String.format(CALLBACK_JSON_TEMPLATE, merchantOrderId, status, statusDescription, merchant);
         long before = System.currentTimeMillis();

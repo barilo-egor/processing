@@ -2,7 +2,7 @@ package net.rcetech.meta.orders;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
@@ -19,14 +19,14 @@ public class MerchantCallbackEvent {
     private String statusDescription;
 
     @JsonDeserialize(using = MerchantDeserializer.class)
-    private Merchant merchant;
+    private ProviderAccount merchant;
 
-    public static class MerchantDeserializer extends ValueDeserializer<Merchant> {
+    public static class MerchantDeserializer extends ValueDeserializer<ProviderAccount> {
 
         @Override
-        public Merchant deserialize(JsonParser p, DeserializationContext ctxt) {
+        public ProviderAccount deserialize(JsonParser p, DeserializationContext ctxt) {
             try {
-                return Merchant.valueOf(p.getValueAsString());
+                return ProviderAccount.valueOf(p.getValueAsString());
             } catch (IllegalArgumentException e) {
                 return null;
             }

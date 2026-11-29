@@ -3,7 +3,7 @@ package net.rcetech.api.merchantdetails;
 import net.rcetech.api.dto.CreateOrderRequest;
 import net.rcetech.meta.orders.RequestMethod;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +27,7 @@ public class RandomDetailsReceiver implements MerchantDetailsReceiver {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         List<RequestMethod> methods = List.copyOf(clientOrderRequest.methods());
         RequestMethod method = methods.get(random.nextInt(methods.size()));
-        Merchant[] merchants = Merchant.values();
+        ProviderAccount[] merchants = ProviderAccount.values();
         return Optional.of(new ApiDetailsResponse(
                 merchants[random.nextInt(merchants.length)],
                 TEST_ORDER_ID_PREFIX + UUID.randomUUID(),

@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.EnumMap;
@@ -33,7 +33,7 @@ import java.util.UUID;
 @Slf4j
 public class MerchantCallbackProcessor {
 
-    private final Map<Merchant, OrderStatusResolver> statusResolversMap;
+    private final Map<ProviderAccount, OrderStatusResolver> statusResolversMap;
 
     private final OrderService orderService;
 
@@ -52,9 +52,9 @@ public class MerchantCallbackProcessor {
         this.eventPublisher = eventPublisher;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-        this.statusResolversMap = new EnumMap<>(Merchant.class);
+        this.statusResolversMap = new EnumMap<>(ProviderAccount.class);
         for (OrderStatusResolver resolver : orderStatusResolvers) {
-            for (Merchant merchant : resolver.getMerchants()) {
+            for (ProviderAccount merchant : resolver.getMerchants()) {
                 statusResolversMap.put(merchant, resolver);
             }
         }

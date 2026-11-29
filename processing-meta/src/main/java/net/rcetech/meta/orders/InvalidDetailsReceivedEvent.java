@@ -1,6 +1,6 @@
 package net.rcetech.meta.orders;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.UUID;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 public record InvalidDetailsReceivedEvent(
         UUID orderId,
         UUID clientId,
-        Merchant merchant,
+        ProviderAccount merchant,
         String merchantOrderId,
         RequestMethod method,
         String reason,

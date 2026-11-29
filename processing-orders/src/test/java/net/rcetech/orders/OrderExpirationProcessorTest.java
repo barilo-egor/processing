@@ -22,7 +22,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -98,7 +98,7 @@ class OrderExpirationProcessorTest {
             order.setAmount(5000);
         }
         if (order.getMerchant() == null) {
-            order.setMerchant(Merchant.ALFA_TEAM);
+            order.setMerchant(ProviderAccount.ALFA_TEAM);
         }
         if (order.getMerchantOrderId() == null) {
             order.setMerchantOrderId(UUID.randomUUID().toString());

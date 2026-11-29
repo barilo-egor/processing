@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -10,12 +10,12 @@ import java.util.Set;
 @Component
 public class PayBoxOrderStatusResolver implements OrderStatusResolver {
     @Override
-    public Set<Merchant> getMerchants() {
+    public Set<ProviderAccount> getMerchants() {
         return Set.of(
-                Merchant.HELLBIT, Merchant.HELLBIT_BT, Merchant.HELLBIT_RECEIPT,
-                Merchant.PRIME_WALLET, Merchant.PRIME_WALLET_LOW_CHECK, Merchant.PRIME_WALLET_HIGH_CHECK,
-                Merchant.PW_PAY,
-                Merchant.BIT_BOLIDE, Merchant.BIT_BOLIDE_WT, Merchant.BIT_BOLIDE_DEEP_LINK
+                ProviderAccount.HELLBIT, ProviderAccount.HELLBIT_BT, ProviderAccount.HELLBIT_RECEIPT,
+                ProviderAccount.PRIME_WALLET, ProviderAccount.PRIME_WALLET_LOW_CHECK, ProviderAccount.PRIME_WALLET_HIGH_CHECK,
+                ProviderAccount.PW_PAY,
+                ProviderAccount.BIT_BOLIDE, ProviderAccount.BIT_BOLIDE_WT, ProviderAccount.BIT_BOLIDE_DEEP_LINK
         );
     }
 

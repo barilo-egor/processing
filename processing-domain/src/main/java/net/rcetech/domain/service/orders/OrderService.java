@@ -16,7 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.*;
@@ -79,7 +79,7 @@ public class OrderService {
         return orderRepository.findByIdAndClientId(id, clientId, projectionType);
     }
 
-    public Optional<Order> findByMerchantInAndMerchantOrderId(Collection<Merchant> merchants, String merchantOrderId) {
+    public Optional<Order> findByMerchantInAndMerchantOrderId(Collection<ProviderAccount> merchants, String merchantOrderId) {
         return orderRepository.findByMerchantInAndMerchantOrderId(merchants, merchantOrderId);
     }
 

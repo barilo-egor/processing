@@ -36,7 +36,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.context.transaction.TestTransaction;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -108,7 +108,7 @@ class TransactionEventListenerTest {
             order.setAmount(5000);
         }
         if (order.getMerchant() == null) {
-            order.setMerchant(Merchant.ALFA_TEAM);
+            order.setMerchant(ProviderAccount.ALFA_TEAM);
         }
         if (order.getMerchantOrderId() == null) {
             order.setMerchantOrderId(UUID.randomUUID().toString());

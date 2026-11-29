@@ -28,7 +28,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.transaction.TestTransaction;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -67,7 +67,7 @@ class MerchantDetailsEventListenerTest {
         clientRepository.deleteAll();
     }
 
-    private Order saveOrder(Merchant merchant, String merchantOrderId, RequestMethod method) {
+    private Order saveOrder(ProviderAccount merchant, String merchantOrderId, RequestMethod method) {
         Client client = new Client();
         client.setId(UUID.randomUUID());
         client.setUsername("test" + client.getId());
@@ -99,7 +99,7 @@ class MerchantDetailsEventListenerTest {
             "STORM_TRADE,10432,CARD,SYSTEM"
     })
     @DisplayName("После коммита отмены не по КБ мерчанта должна быть вызвана отмена ордера в merchant-details с данными ордера.")
-    void orderStatusUpdated_shouldCancelOrderInMerchantDetailsAfterCommit(Merchant merchant, String merchantOrderId,
+    void orderStatusUpdated_shouldCancelOrderInMerchantDetailsAfterCommit(ProviderAccount merchant, String merchantOrderId,
                                                                          RequestMethod method,
                                                                          OrderStatusChangeSource source) {
         Order order = saveOrder(merchant, merchantOrderId, method);
@@ -116,7 +116,7 @@ class MerchantDetailsEventListenerTest {
             "ALFA_TEAM,77104,SBP"
     })
     @DisplayName("Отмена ордера в merchant-details не должна вызываться при откате транзакции.")
-    void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsAfterRollback(Merchant merchant,
+    void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsAfterRollback(ProviderAccount merchant,
                                                                                String merchantOrderId,
                                                                                RequestMethod method) {
         Order order = saveOrder(merchant, merchantOrderId, method);
@@ -133,7 +133,7 @@ class MerchantDetailsEventListenerTest {
             "STORM_TRADE,10432,CARD"
     })
     @DisplayName("Ошибка при отмене ордера в merchant-details не должна пробрасываться наружу.")
-    void orderStatusUpdated_shouldNotThrowIfCancelOrderFailed(Merchant merchant, String merchantOrderId,
+    void orderStatusUpdated_shouldNotThrowIfCancelOrderFailed(ProviderAccount merchant, String merchantOrderId,
                                                               RequestMethod method) {
         doThrow(new BaseException("Непредвиденная ошибка: UNAVAILABLE"))
                 .when(apiMerchantDetailsGrpcService).cancelOrder(any());
@@ -152,7 +152,7 @@ class MerchantDetailsEventListenerTest {
     })
     @DisplayName("Отмена ордера в merchant-details не должна вызываться, если ордер отменён по КБ мерчанта.")
     void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsIfCanceledByMerchantCallback(
-            Merchant merchant, String merchantOrderId, RequestMethod method) {
+            ProviderAccount merchant, String merchantOrderId, RequestMethod method) {
         Order order = saveOrder(merchant, merchantOrderId, method);
         publishAndCommit(order.getId(), OrderStatus.CANCELED, OrderStatusChangeSource.MERCHANT_CALLBACK);
         verify(apiMerchantDetailsGrpcService, after(500).never()).cancelOrder(any());
@@ -162,7 +162,7 @@ class MerchantDetailsEventListenerTest {
     @EnumSource(value = OrderStatus.class, names = {"NEW", "SUCCESS", "TIMEOUT", "DISPUTE", "DETAILS_NOT_FOUND"})
     @DisplayName("Отмена ордера в merchant-details не должна вызываться, если ордер переведён не в CANCELED.")
     void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsIfStatusNotCanceled(OrderStatus status) {
-        Order order = saveOrder(Merchant.ALFA_TEAM, UUID.randomUUID().toString(), RequestMethod.CARD);
+        Order order = saveOrder(ProviderAccount.ALFA_TEAM, UUID.randomUUID().toString(), RequestMethod.CARD);
         publishAndCommit(order.getId(), status, OrderStatusChangeSource.SUPPORT);
         verify(apiMerchantDetailsGrpcService, after(500).never()).cancelOrder(any());
     }
@@ -174,7 +174,7 @@ class MerchantDetailsEventListenerTest {
             "null,58213,SBP"
     }, nullValues = "null")
     @DisplayName("Отмена ордера в merchant-details не должна вызываться, если мерчант или идентификатор ордера мерчанта не заданы.")
-    void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsIfMerchantDataMissing(Merchant merchant,
+    void orderStatusUpdated_shouldNotCancelOrderInMerchantDetailsIfMerchantDataMissing(ProviderAccount merchant,
                                                                                        String merchantOrderId,
                                                                                        RequestMethod method) {
         Order order = saveOrder(merchant, merchantOrderId, method);
@@ -188,7 +188,7 @@ class MerchantDetailsEventListenerTest {
             "PAYSCROW,TEST_58213,SBP"
     })
     @DisplayName("Отмена тестового ордера в merchant-details не должна вызываться.")
-    void orderStatusUpdated_shouldNotCancelTestOrderInMerchantDetails(Merchant merchant, String merchantOrderId,
+    void orderStatusUpdated_shouldNotCancelTestOrderInMerchantDetails(ProviderAccount merchant, String merchantOrderId,
                                                                       RequestMethod method) {
         Order order = saveOrder(merchant, merchantOrderId, method);
         publishAndCommit(order.getId(), OrderStatus.CANCELED, OrderStatusChangeSource.CLIENT);
@@ -201,7 +201,7 @@ class MerchantDetailsEventListenerTest {
             "PAYSCROW,58213,SBP"
     })
     @DisplayName("Отмена ордера в merchant-details должна вызываться в отдельном потоке.")
-    void orderStatusUpdated_shouldCancelOrderInMerchantDetailsAsync(Merchant merchant, String merchantOrderId,
+    void orderStatusUpdated_shouldCancelOrderInMerchantDetailsAsync(ProviderAccount merchant, String merchantOrderId,
                                                                     RequestMethod method) {
         AtomicReference<Thread> cancelThread = new AtomicReference<>();
         doAnswer(invocation -> {
@@ -251,7 +251,7 @@ class MerchantDetailsEventListenerTest {
             "PAYSCROW,58213,SBP"
     })
     @DisplayName("Ордер мерчанта с отклонёнными реквизитами должен отменяться в merchant-details в отдельном потоке.")
-    void cancelRejectedOrder_shouldCancelOrderInMerchantDetailsAsync(Merchant merchant, String merchantOrderId,
+    void cancelRejectedOrder_shouldCancelOrderInMerchantDetailsAsync(ProviderAccount merchant, String merchantOrderId,
                                                                      RequestMethod method) {
         AtomicReference<Thread> cancelThread = new AtomicReference<>();
         doAnswer(invocation -> {
@@ -273,7 +273,7 @@ class MerchantDetailsEventListenerTest {
             "PAYSCROW,TEST_58213,SBP"
     }, nullValues = "null")
     @DisplayName("Ордер мерчанта с отклонёнными реквизитами не должен отменяться без мерчанта, идентификатора, метода и для тестового ордера.")
-    void cancelRejectedOrder_shouldNotCancelIfDataMissingOrTestOrder(Merchant merchant, String merchantOrderId,
+    void cancelRejectedOrder_shouldNotCancelIfDataMissingOrTestOrder(ProviderAccount merchant, String merchantOrderId,
                                                                      RequestMethod method) {
         eventPublisher.publishEvent(new InvalidDetailsReceivedEvent(UUID.randomUUID(), UUID.randomUUID(), merchant,
                 merchantOrderId, method, "не указан банк", System.currentTimeMillis()));
@@ -285,7 +285,7 @@ class MerchantDetailsEventListenerTest {
     void cancelRejectedOrder_shouldNotThrowIfCancelFailed() {
         doThrow(new BaseException("UNAVAILABLE")).when(apiMerchantDetailsGrpcService).cancelOrder(any());
         assertDoesNotThrow(() -> eventPublisher.publishEvent(new InvalidDetailsReceivedEvent(UUID.randomUUID(),
-                UUID.randomUUID(), Merchant.PAYSCROW, "58213", RequestMethod.SBP, "не указан банк",
+                UUID.randomUUID(), ProviderAccount.PAYSCROW, "58213", RequestMethod.SBP, "не указан банк",
                 System.currentTimeMillis())));
         verify(apiMerchantDetailsGrpcService, timeout(5000)).cancelOrder(any());
     }

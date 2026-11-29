@@ -9,8 +9,8 @@ import net.rcetech.meta.orders.OrderStatusChangeSource;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
-import tgb.cryptoexchange.commons.enums.MerchantFamily;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
+import tgb.cryptoexchange.commons.enums.Provider;
 
 import java.util.Optional;
 import java.util.Set;
@@ -26,8 +26,8 @@ public class OrderFacade {
         this.orderService = orderService;
     }
 
-    public Optional<Order> getOrderByIdOrMerchantOrderId(Merchant merchant, String id) {
-        Set<Merchant> merchants = MerchantFamily.of(merchant).getMerchants();
+    public Optional<Order> getOrderByIdOrMerchantOrderId(ProviderAccount merchant, String id) {
+        Set<ProviderAccount> merchants = Provider.of(merchant).getAccounts();
         Optional<Order> maybeOrder = orderService.findByMerchantInAndMerchantOrderId(merchants, id);
         if (maybeOrder.isEmpty()) {
             try {

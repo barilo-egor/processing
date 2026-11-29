@@ -29,7 +29,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.math.BigDecimal;
 import java.nio.ByteBuffer;
@@ -279,7 +279,7 @@ class ClientDeletionServiceTest {
                 .internalId(UUID.randomUUID().toString())
                 .status(OrderStatus.SUCCESS)
                 .amount(5000)
-                .merchant(Merchant.ALFA_TEAM)
+                .merchant(ProviderAccount.ALFA_TEAM)
                 .merchantOrderId(UUID.randomUUID().toString())
                 .method(RequestMethod.CARD)
                 .build();

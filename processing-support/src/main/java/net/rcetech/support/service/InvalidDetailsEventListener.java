@@ -8,7 +8,7 @@ import net.rcetech.meta.support.dto.MerchantConfigUpdateDTO;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -38,7 +38,7 @@ public class InvalidDetailsEventListener {
                 event.merchant(), event.reason(), switchResult, event.errorTimestamp()));
     }
 
-    private String disableMerchant(UUID clientId, Merchant merchant) {
+    private String disableMerchant(UUID clientId, ProviderAccount merchant) {
         if (Objects.isNull(merchant)) {
             return "мерчант не указан, отключение не выполнялось";
         }

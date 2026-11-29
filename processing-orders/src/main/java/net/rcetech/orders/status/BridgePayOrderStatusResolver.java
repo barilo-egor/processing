@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -10,16 +10,16 @@ import java.util.Set;
 @Component
 public class BridgePayOrderStatusResolver implements OrderStatusResolver {
     @Override
-    public Set<Merchant> getMerchants() {
+    public Set<ProviderAccount> getMerchants() {
         return Set.of(
-                Merchant.ALFA_TEAM, Merchant.ALFA_TEAM_QR, Merchant.ALFA_TEAM_WT,
-                Merchant.DEORA, Merchant.DEORA_LOW_CHECK, Merchant.DEORA_PDF, Merchant.DEORA_SIM,
-                Merchant.EXTASY_PAY, Merchant.EXTASY_PAY_PDF, Merchant.EXTASY_PAY_QR_NSPK, Merchant.EXTASY_PAY_QR_VIET,
-                Merchant.GEO_TRANSFER,
-                Merchant.ONYX_PAY,
-                Merchant.ROSTRAST,
-                Merchant.SOUZ, Merchant.SOUZ_PDF, Merchant.SOUZ_SBP_QR, Merchant.SOUZ_SIM,
-                Merchant.STORM_TRADE, Merchant.STORM_TRADE_13
+                ProviderAccount.ALFA_TEAM, ProviderAccount.ALFA_TEAM_QR, ProviderAccount.ALFA_TEAM_WT,
+                ProviderAccount.DEORA, ProviderAccount.DEORA_LOW_CHECK, ProviderAccount.DEORA_PDF, ProviderAccount.DEORA_SIM,
+                ProviderAccount.EXTASY_PAY, ProviderAccount.EXTASY_PAY_PDF, ProviderAccount.EXTASY_PAY_QR_NSPK, ProviderAccount.EXTASY_PAY_QR_VIET,
+                ProviderAccount.GEO_TRANSFER,
+                ProviderAccount.ONYX_PAY,
+                ProviderAccount.ROSTRAST,
+                ProviderAccount.SOUZ, ProviderAccount.SOUZ_PDF, ProviderAccount.SOUZ_SBP_QR, ProviderAccount.SOUZ_SIM,
+                ProviderAccount.STORM_TRADE, ProviderAccount.STORM_TRADE_13
         );
     }
 

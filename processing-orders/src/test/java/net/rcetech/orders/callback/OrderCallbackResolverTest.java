@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -30,7 +30,7 @@ class OrderCallbackResolverTest {
     @InjectMocks
     private OrderCallbackResolver orderCallbackResolver;
 
-    MerchantCallbackEvent event(Merchant merchant, String merchantOrderId) {
+    MerchantCallbackEvent event(ProviderAccount merchant, String merchantOrderId) {
         MerchantCallbackEvent event = new MerchantCallbackEvent();
         event.setMerchant(merchant);
         event.setMerchantOrderId(merchantOrderId);
@@ -44,7 +44,7 @@ class OrderCallbackResolverTest {
             "DEORA,c2cbb845-7313-4106-a1a3-e9e4b328bbd9,d958fbca-5c3d-4941-8918-4c74e144d8e2"
     })
     @DisplayName("Метод должен передать найденный ордер на обработку КБ.")
-    void resolve_shouldProcessFoundOrder(Merchant merchant, String merchantOrderId, UUID orderId) {
+    void resolve_shouldProcessFoundOrder(ProviderAccount merchant, String merchantOrderId, UUID orderId) {
         Order order = new Order();
         order.setId(orderId);
         when(orderFacade.getOrderByIdOrMerchantOrderId(merchant, merchantOrderId)).thenReturn(Optional.of(order));
@@ -60,7 +60,7 @@ class OrderCallbackResolverTest {
             "DEORA,7257beb1-b01f-4c05-a053-1e1144f3d18b"
     })
     @DisplayName("Метод не должен обрабатывать КБ, если ордер не найден.")
-    void resolve_shouldSkipIfOrderNotFound(Merchant merchant, String merchantOrderId) {
+    void resolve_shouldSkipIfOrderNotFound(ProviderAccount merchant, String merchantOrderId) {
         when(orderFacade.getOrderByIdOrMerchantOrderId(merchant, merchantOrderId)).thenReturn(Optional.empty());
 
         orderCallbackResolver.resolve(event(merchant, merchantOrderId));

@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -20,7 +20,7 @@ class DetailsValidatorTest {
     private static final Set<RequestMethod> CARD_AND_SBP = Set.of(RequestMethod.CARD, RequestMethod.SBP);
 
     private ApiDetailsResponse response(Integer amount, RequestMethod method, String details, String bank) {
-        return new ApiDetailsResponse(Merchant.ONLY_PAYS, "m-order-1", "PENDING", amount,
+        return new ApiDetailsResponse(ProviderAccount.ONLY_PAYS, "m-order-1", "PENDING", amount,
                 new ApiDetailsResponse.Details(method, details, bank));
     }
 

@@ -60,7 +60,7 @@ import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -212,14 +212,14 @@ class OrderApiServiceTest {
         return Stream.of(
                 Arguments.of(
                         new ApiDetailsResponse(
-                                Merchant.ALFA_TEAM,
+                                ProviderAccount.ALFA_TEAM,
                                 UUID.randomUUID().toString(), "SUCCESS",
                                 500, new ApiDetailsResponse.Details(RequestMethod.CARD, "1234 1234 1234 1234", "T-BANK")
                         )
                 ),
                 Arguments.of(
                         new ApiDetailsResponse(
-                                Merchant.STORM_TRADE,
+                                ProviderAccount.STORM_TRADE,
                                 UUID.randomUUID().toString(), "PROCESS",
                                 500, new ApiDetailsResponse.Details(RequestMethod.SBP, "+79825672341", "Альфа-банк")
                         )
@@ -332,7 +332,7 @@ class OrderApiServiceTest {
 
     ApiDetailsResponse getDummyApiDetailsResponse() {
         return new ApiDetailsResponse(
-                Merchant.ALFA_TEAM,
+                ProviderAccount.ALFA_TEAM,
                 UUID.randomUUID().toString(), "SUCCESS",
                 null, new ApiDetailsResponse.Details(RequestMethod.CARD, "1234 1234 1234 1234", "T-BANK")
         );
@@ -411,7 +411,7 @@ class OrderApiServiceTest {
         order.setInternalId(UUID.randomUUID().toString());
         order.setStatus(OrderStatus.NEW);
         order.setAmount(5000);
-        order.setMerchant(Merchant.ALFA_TEAM);
+        order.setMerchant(ProviderAccount.ALFA_TEAM);
         order.setMerchantOrderId(UUID.randomUUID().toString());
         order.setMerchantOrderStatus("SUCCESS");
         order.setMethod(RequestMethod.CARD);
@@ -979,10 +979,10 @@ class OrderApiServiceTest {
 
     static Stream<Arguments> invalidDetailsArguments() {
         return Stream.of(
-                Arguments.of(new ApiDetailsResponse(Merchant.PAYSCROW_TRANSGRAN, "58213", "UNPAID", 1000,
+                Arguments.of(new ApiDetailsResponse(ProviderAccount.PAYSCROW_TRANSGRAN, "58213", "UNPAID", 1000,
                         new ApiDetailsResponse.Details(RequestMethod.CARD, "https://pay.example.com/form/58213", null)),
                         "реквизиты переданы ссылкой, не указан банк"),
-                Arguments.of(new ApiDetailsResponse(Merchant.ONLY_PAYS, "m-order-1", "PENDING", null,
+                Arguments.of(new ApiDetailsResponse(ProviderAccount.ONLY_PAYS, "m-order-1", "PENDING", null,
                         new ApiDetailsResponse.Details(RequestMethod.SBP, "+79825672341", null)),
                         "не указан банк")
         );

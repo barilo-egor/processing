@@ -1,9 +1,9 @@
 package net.rcetech.meta.incidents;
 
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 public record MerchantCallbackHandleErrorEvent(
-        Merchant merchant,
+        ProviderAccount merchant,
         String status,
         String statusDescription,
         String merchantOrderId,

@@ -26,7 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -74,7 +74,7 @@ class OrderControllerTest {
     })
     @DisplayName("Метод должен вернуть статус 200 с JSON ордерами.")
     void getOrders_ShouldReturn200WithOrders(UUID id, Long millis, String clientUsername, UUID clientId, String internalId,
-                                             OrderStatus status, Integer amount, Merchant merchant, String merchantOrderId) throws Exception {
+                                             OrderStatus status, Integer amount, ProviderAccount merchant, String merchantOrderId) throws Exception {
         OrderSummary orderSummary =  new OrderSummary() {
             @Override
             public UUID getId() {
@@ -112,7 +112,7 @@ class OrderControllerTest {
             }
 
             @Override
-            public Merchant getMerchant() {
+            public ProviderAccount getMerchant() {
                 return merchant;
             }
 
@@ -173,7 +173,7 @@ class OrderControllerTest {
     @DisplayName("Метод должен вернуть статус 200 и JSON ордера.")
     void getOrder_shouldReturn200WithOrder(UUID id, Long createdAt, Long expiresAt, UUID clientId, String clientUsername,
                                            String internalId, OrderStatus status, Integer amount,
-                                           Merchant merchant, String merchantOrderId,
+                                           ProviderAccount merchant, String merchantOrderId,
                                            String merchantOrderStatus, RequestMethod method, String details,
                                            String bank, String callbackUrl) throws Exception {
         OrderResponse orderResponse = new OrderResponse(id, Instant.ofEpochMilli(createdAt), Instant.ofEpochMilli(expiresAt),

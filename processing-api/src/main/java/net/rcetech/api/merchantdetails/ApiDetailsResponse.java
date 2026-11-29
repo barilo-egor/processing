@@ -1,7 +1,7 @@
 package net.rcetech.api.merchantdetails;
 
 import net.rcetech.meta.orders.RequestMethod;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 /**
  * Ответ от merchant-details на получение реквизитов
@@ -13,7 +13,7 @@ import tgb.cryptoexchange.commons.enums.Merchant;
  * @param details реквизиты для оплаты
  */
 public record ApiDetailsResponse(
-        Merchant merchant,
+        ProviderAccount merchant,
         String orderId,
         String orderStatus,
         Integer amount,

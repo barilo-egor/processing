@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 
@@ -32,7 +32,7 @@ public class MerchantCallback {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Merchant merchant;
+    private ProviderAccount merchant;
 
     private String merchantOrderId;
 

@@ -1,7 +1,7 @@
 package net.rcetech.meta.incidents;
 
 import net.rcetech.meta.orders.OrderStatus;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.UUID;
 
@@ -9,7 +9,7 @@ public record OrderStatusTransitionRejectedEvent(
         UUID orderId,
         OrderStatus statusFrom,
         OrderStatus statusTo,
-        Merchant merchant,
+        ProviderAccount merchant,
         String merchantOrderStatus,
         long errorTimestamp
 ) implements IncidentEvent {

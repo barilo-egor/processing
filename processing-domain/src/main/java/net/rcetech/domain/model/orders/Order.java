@@ -6,7 +6,7 @@ import net.rcetech.domain.model.clients.Client;
 import net.rcetech.meta.orders.OrderStatus;
 import net.rcetech.meta.orders.RequestMethod;
 import org.springframework.data.domain.Persistable;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -69,7 +69,7 @@ public class Order implements Persistable<UUID> {
      * Константа мерчанта, от которого были получены реквизиты.
      */
     @Enumerated(EnumType.STRING)
-    private Merchant merchant;
+    private ProviderAccount merchant;
 
     /**
      * Идентификатор ордера в системе мерчанта.
