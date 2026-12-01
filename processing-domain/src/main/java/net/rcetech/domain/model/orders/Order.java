@@ -68,7 +68,6 @@ public class Order implements Persistable<UUID> {
     /**
      * Константа мерчанта, от которого были получены реквизиты.
      */
-    @Enumerated(EnumType.STRING)
     private ProviderAccount merchant;
 
     /**
