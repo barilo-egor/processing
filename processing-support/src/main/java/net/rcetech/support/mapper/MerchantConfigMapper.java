@@ -2,6 +2,7 @@ package net.rcetech.support.mapper;
 
 import com.google.protobuf.BoolValue;
 import com.google.protobuf.Int32Value;
+import lombok.extern.slf4j.Slf4j;
 import net.rcetech.grpc.generated.ApiMerchantConfigItemGrpc;
 import net.rcetech.grpc.generated.FindAllApiMerchantConfigsResponseGrpc;
 import net.rcetech.grpc.generated.UpdateApiMerchantConfigItemGrpc;
@@ -15,17 +16,19 @@ import java.util.List;
 /**
  * Маппер между DTO конфигурации мерчанта и gRPC-сообщениями.
  */
+@Slf4j
 @Component
 public class MerchantConfigMapper {
 
     /**
-     * Преобразует ответ FindAll в список DTO.
+     * Преобразует ответ FindAll в список DTO, пропуская конфигурации с неизвестным {@link Merchant}.
      *
      * @param response gRPC-ответ со списком конфигураций
      * @return список DTO конфигураций
      */
     public List<MerchantConfigResponseDTO> merchantConfigsToList(FindAllApiMerchantConfigsResponseGrpc response) {
         return response.getConfigsList().stream()
+                .filter(item -> item.getMerchant().isBlank() || parseMerchant(item.getMerchant()) != null)
                 .map(this::grpcToDto)
                 .toList();
     }
@@ -40,13 +43,25 @@ public class MerchantConfigMapper {
         return new MerchantConfigResponseDTO(
                 response.getId(),
                 response.hasIsOn() ? response.getIsOn().getValue() : null,
-                response.getMerchant().isBlank() ? null : Merchant.valueOf(response.getMerchant()),
+                parseMerchant(response.getMerchant()),
                 response.hasMaxAmount() ? response.getMaxAmount().getValue() : null,
                 response.hasMinAmount() ? response.getMinAmount().getValue() : null,
                 response.hasMerchantOrder() ? response.getMerchantOrder().getValue() : null,
                 response.hasCurrency() ? response.getCurrency() : null,
                 response.hasFamily() ? response.getFamily() : null
         );
+    }
+
+    private Merchant parseMerchant(String merchantName) {
+        if (merchantName == null || merchantName.isBlank()) {
+            return null;
+        }
+        try {
+            return Merchant.valueOf(merchantName);
+        } catch (IllegalArgumentException e) {
+            log.warn("Пропущен неизвестный мерчант из gRPC ответа merchant-details: {}", merchantName);
+            return null;
+        }
     }
 
     /**
