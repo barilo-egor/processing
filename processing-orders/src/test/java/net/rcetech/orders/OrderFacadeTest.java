@@ -277,9 +277,9 @@ class OrderFacadeTest {
 
     @ParameterizedTest
     @CsvSource({
-            "EXTASY_PAY_RECEIPT_3,EXTASY_PAY",
-            "EXTASY_PAY_QR,EXTASY_PAY",
-            "EXTASY_PAY,EXTASY_PAY_RECEIPT"
+            "EXTASY_PAY_QR_VIET,EXTASY_PAY",
+            "EXTASY_PAY_QR_NSPK,EXTASY_PAY",
+            "EXTASY_PAY,EXTASY_PAY_PDF"
     })
     @DisplayName("Метод должен найти ордер мерчанта по КБ под именем другого мерчанта его семейства.")
     void getOrderByIdOrMerchantOrderId_shouldFindOrderOfMerchantFamily(Merchant merchant, Merchant callbackMerchant) {
