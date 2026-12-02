@@ -365,8 +365,8 @@ class MerchantCallbackProcessorTest {
 
     @ParameterizedTest
     @CsvSource({
-            "EXTASY_PAY_RECEIPT_3,EXTASY_PAY,PAID,SUCCESS",
-            "EXTASY_PAY_QR,EXTASY_PAY,CANCEL,CANCELED"
+            "EXTASY_PAY_QR_VIET,EXTASY_PAY,PAID,SUCCESS",
+            "EXTASY_PAY_QR_NSPK,EXTASY_PAY,CANCELED,CANCELED"
     })
     @DisplayName("Метод должен обработать КБ, пришедший под именем другого мерчанта семейства ордера.")
     void process_shouldProcessCallbackOfMerchantFamily(Merchant merchant, Merchant callbackMerchant,
