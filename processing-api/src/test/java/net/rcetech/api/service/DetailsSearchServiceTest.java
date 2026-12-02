@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -114,7 +114,7 @@ class DetailsSearchServiceTest {
     }
 
     private ApiDetailsResponse detailsResponse() {
-        return new ApiDetailsResponse(Merchant.ALFA_TEAM, UUID.randomUUID().toString(),
+        return new ApiDetailsResponse(ProviderAccount.ALFA_TEAM, UUID.randomUUID().toString(),
                 "NEW", null, new ApiDetailsResponse.Details(RequestMethod.CARD, "1234 1234 1234 1234", "Т-Банк"));
     }
 }

@@ -5,7 +5,7 @@ import net.rcetech.domain.model.orders.Order;
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.Collection;
@@ -19,7 +19,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, JpaSpecific
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Order> findForUpdateById(UUID id);
 
-    Optional<Order> findByMerchantInAndMerchantOrderId(Collection<Merchant> merchants, String merchantOrderId);
+    Optional<Order> findByMerchantInAndMerchantOrderId(Collection<ProviderAccount> merchants, String merchantOrderId);
 
     List<Order> findAllByStatusAndExpiresAtBefore(OrderStatus status, Instant now);
 

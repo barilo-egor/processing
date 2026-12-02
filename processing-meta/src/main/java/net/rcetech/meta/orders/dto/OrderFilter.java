@@ -2,7 +2,7 @@ package net.rcetech.meta.orders.dto;
 
 import net.rcetech.meta.orders.OrderStatus;
 import net.rcetech.meta.serialize.MillisToInstantDeserializer;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.Instant;
@@ -17,6 +17,6 @@ public record OrderFilter(
         String client,
         String internalId,
         OrderStatus status,
-        Merchant merchant,
+        ProviderAccount merchant,
         String merchantOrderId
 ) { }

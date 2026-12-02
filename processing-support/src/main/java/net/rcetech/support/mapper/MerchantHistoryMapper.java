@@ -17,7 +17,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.Collections;
@@ -115,11 +115,11 @@ public class MerchantHistoryMapper {
         }
     }
 
-    private void mapMerchants(MerchantHistoryRequestGrpc.Builder builder, List<Merchant> merchants) {
+    private void mapMerchants(MerchantHistoryRequestGrpc.Builder builder, List<ProviderAccount> merchants) {
         if (merchants == null || merchants.isEmpty()) {
             return;
         }
-        for (Merchant merchant : merchants) {
+        for (ProviderAccount merchant : merchants) {
             if (merchant != null) {
                 builder.addMerchants(StringValue.of(merchant.name()));
             }
@@ -183,12 +183,12 @@ public class MerchantHistoryMapper {
         );
     }
 
-    private Merchant parseMerchant(String merchantName) {
+    private ProviderAccount parseMerchant(String merchantName) {
         if (StringUtils.isBlank(merchantName)) {
             return null;
         }
         try {
-            return Merchant.valueOf(merchantName);
+            return ProviderAccount.valueOf(merchantName);
         } catch (IllegalArgumentException e) {
             log.warn("Неизвестный мерчант: {}", merchantName);
             return null;

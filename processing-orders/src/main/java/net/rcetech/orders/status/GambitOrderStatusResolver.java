@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -10,10 +10,10 @@ import java.util.Set;
 @Component
 public class GambitOrderStatusResolver implements OrderStatusResolver {
     @Override
-    public Set<Merchant> getMerchants() {
+    public Set<ProviderAccount> getMerchants() {
         return Set.of(
-                Merchant.GAMBIT, Merchant.GAMBIT_SIM,
-                Merchant.HESOYAM, Merchant.HESOYAM_SIM
+                ProviderAccount.GAMBIT, ProviderAccount.GAMBIT_SIM,
+                ProviderAccount.HESOYAM, ProviderAccount.HESOYAM_SIM
         );
     }
 

@@ -162,6 +162,11 @@ class ClientBalanceControllerTest {
             public Instant getBlockedAt() {
                 return null;
             }
+
+            @Override
+            public String getFiatCurrency() {
+                return "RUB";
+            }
         };
     }
 }

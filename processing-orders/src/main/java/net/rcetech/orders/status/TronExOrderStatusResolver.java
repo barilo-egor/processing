@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -10,10 +10,10 @@ import java.util.Set;
 @Component
 public class TronExOrderStatusResolver implements OrderStatusResolver {
     @Override
-    public Set<Merchant> getMerchants() {
+    public Set<ProviderAccount> getMerchants() {
         return Set.of(
-                Merchant.TRON_EX_BT, Merchant.TRON_EX_PDF, Merchant.TRON_EX_QR, Merchant.TRON_EX_SIM,
-                Merchant.TRON_EX_DEEP_LINK
+                ProviderAccount.TRON_EX_BT, ProviderAccount.TRON_EX_PDF, ProviderAccount.TRON_EX_QR, ProviderAccount.TRON_EX_SIM,
+                ProviderAccount.TRON_EX_DEEP_LINK
         );
     }
 

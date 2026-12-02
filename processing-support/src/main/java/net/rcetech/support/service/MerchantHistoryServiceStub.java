@@ -9,7 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public class MerchantHistoryServiceStub implements MerchantHistoryService {
                     "actor-" + (i % 3),
                     "processing",
                     Instant.ofEpochMilli(Instant.now().toEpochMilli() - (i * 10000)),
-                    Merchant.ALFA_TEAM,
+                    ProviderAccount.ALFA_TEAM,
                     "merchant-order-id-" + i,
                     10000,
                     10000,

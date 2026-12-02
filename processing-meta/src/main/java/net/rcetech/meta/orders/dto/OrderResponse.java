@@ -3,7 +3,7 @@ package net.rcetech.meta.orders.dto;
 import net.rcetech.meta.orders.OrderStatus;
 import net.rcetech.meta.orders.RequestMethod;
 import net.rcetech.meta.serialize.InstantToMillisSerializer;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.time.Instant;
@@ -23,7 +23,7 @@ public record OrderResponse(
         String internalId,
         OrderStatus status,
         Integer amount,
-        Merchant merchant,
+        ProviderAccount merchant,
         String merchantOrderId,
         String merchantOrderStatus,
         RequestMethod method,

@@ -9,7 +9,7 @@ import java.util.UUID;
 public interface MerchantConfigService {
 
     /**
-     * Получение конфигураций на каждого мерчанта, перечисленного в {@link tgb.cryptoexchange.commons.enums.Merchant}.
+     * Получение конфигураций на каждого мерчанта, перечисленного в {@link tgb.cryptoexchange.commons.enums.ProviderAccount}.
      * @param clientId идентификатор клиента
      * @return список конфигураций на всех мерчантов, отсортированных в порядке очереди по возрастанию
      */

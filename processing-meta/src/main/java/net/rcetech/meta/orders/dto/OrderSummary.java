@@ -3,7 +3,7 @@ package net.rcetech.meta.orders.dto;
 import net.rcetech.meta.orders.OrderStatus;
 import net.rcetech.meta.serialize.InstantToMillisSerializer;
 import org.springframework.beans.factory.annotation.Value;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.time.Instant;
@@ -20,6 +20,6 @@ public interface OrderSummary {
     String getInternalId();
     OrderStatus getStatus();
     Integer getAmount();
-    Merchant getMerchant();
+    ProviderAccount getMerchant();
     String getMerchantOrderId();
 }

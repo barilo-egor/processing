@@ -16,7 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -60,7 +60,7 @@ class MerchantHistoryMapperTest {
                 now.minusSeconds(3600),
                 now,
                 "details-info",
-                List.of(Merchant.ALFA_TEAM, Merchant.FIAT_CUT),
+                List.of(ProviderAccount.ALFA_TEAM, ProviderAccount.FIAT_CUT),
                 5000
         );
 
@@ -149,7 +149,7 @@ class MerchantHistoryMapperTest {
         assertThat(dto.operationId()).isEqualTo("op-1");
         assertThat(dto.actorId()).isEqualTo("act-1");
         assertThat(dto.createdAt()).isEqualTo(Instant.ofEpochMilli(epochMillis));
-        assertThat(dto.merchant()).isEqualTo(Merchant.ALFA_TEAM);
+        assertThat(dto.merchant()).isEqualTo(ProviderAccount.ALFA_TEAM);
         assertThat(dto.merchantOrderId()).isEqualTo("m-ord-1");
         assertThat(dto.requestedAmount()).isEqualTo(1000);
         assertThat(dto.merchantAmount()).isEqualTo(990);

@@ -33,7 +33,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -194,7 +194,7 @@ class CallbackEnqueuerTest {
         order.setInternalId(UUID.randomUUID().toString());
         order.setStatus(status);
         order.setAmount(amount);
-        order.setMerchant(Merchant.ALFA_TEAM);
+        order.setMerchant(ProviderAccount.ALFA_TEAM);
         order.setMerchantOrderId(UUID.randomUUID().toString());
         order.setMethod(RequestMethod.CARD);
         order.setDetails("1234 1234 1234 1234");

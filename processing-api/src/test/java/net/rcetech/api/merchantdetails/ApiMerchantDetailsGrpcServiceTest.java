@@ -25,7 +25,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -76,7 +76,7 @@ class ApiMerchantDetailsGrpcServiceTest {
             PAYSCROW,PROCESS,2443,SBP,+79851235423,МТС
             """)
     @DisplayName("Метод должен вернуть валидный ответ.")
-    void getDetails_shouldReturnResponse(Merchant merchant, String merchantOrderStatus, Integer amount,
+    void getDetails_shouldReturnResponse(ProviderAccount merchant, String merchantOrderStatus, Integer amount,
                                          RequestMethod requestMethod, String details, String bank) {
         UUID merchantOrderId = UUID.randomUUID();
         DetailsResponseGrpc detailsResponseGrpc = DetailsResponseGrpc.newBuilder()
@@ -116,7 +116,7 @@ class ApiMerchantDetailsGrpcServiceTest {
     @DisplayName("Метод должен вернуть пустые сумму и банк, если merchant-details их не передал.")
     void getDetails_shouldReturnNullAmountAndBankIfNotSet() {
         DetailsResponseGrpc detailsResponseGrpc = DetailsResponseGrpc.newBuilder()
-                .setMerchant(Merchant.ONLY_PAYS.name())
+                .setMerchant(ProviderAccount.ONLY_PAYS.name())
                 .setOrderId(UUID.randomUUID().toString())
                 .setOrderStatus("PENDING")
                 .setDetails(DetailsGrpc.newBuilder()
@@ -274,7 +274,7 @@ class ApiMerchantDetailsGrpcServiceTest {
             "PAYSCROW,+79851235423"
     })
     @DisplayName("Отмена поиска по другому ордеру не должна отменять gRPC-вызов.")
-    void cancelSearch_shouldNotCancelSearchOfAnotherOrder(Merchant merchant, String details) throws Exception {
+    void cancelSearch_shouldNotCancelSearchOfAnotherOrder(ProviderAccount merchant, String details) throws Exception {
         CountDownLatch requestReceived = new CountDownLatch(1);
         CountDownLatch respond = new CountDownLatch(1);
         try (InProcessDetails inProcessDetails = new InProcessDetails((request, responseObserver) -> {
@@ -314,7 +314,7 @@ class ApiMerchantDetailsGrpcServiceTest {
     @DisplayName("Отмена поиска по ордеру после завершения поиска не должна бросать исключение.")
     void cancelSearch_shouldDoNothingAfterSearchCompleted(String bank) {
         when(detailsBlockingStub.detailsRequest(any())).thenAnswer(invocation ->
-                detailsResponse(Merchant.ALFA_TEAM, bank));
+                detailsResponse(ProviderAccount.ALFA_TEAM, bank));
         UUID orderId = UUID.randomUUID();
         assertTrue(apiMerchantDetailsGrpcService.getDetails(UUID.randomUUID(), orderId, createOrderRequest(), 30)
                 .isPresent());
@@ -326,7 +326,7 @@ class ApiMerchantDetailsGrpcServiceTest {
                 "https://example.com/callback", "534690");
     }
 
-    private DetailsResponseGrpc detailsResponse(Merchant merchant, String details) {
+    private DetailsResponseGrpc detailsResponse(ProviderAccount merchant, String details) {
         return DetailsResponseGrpc.newBuilder()
                 .setMerchant(merchant.name())
                 .setOrderId(UUID.randomUUID().toString())

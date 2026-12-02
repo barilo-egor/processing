@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Service;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -11,8 +11,8 @@ import java.util.Set;
 public class LotrienOrderStatusResolver implements OrderStatusResolver {
 
     @Override
-    public Set<Merchant> getMerchants() {
-        return Set.of(Merchant.LOTRIEN, Merchant.LOTRIEN_PDF);
+    public Set<ProviderAccount> getMerchants() {
+        return Set.of(ProviderAccount.LOTRIEN, ProviderAccount.LOTRIEN_PDF);
     }
 
     @Override

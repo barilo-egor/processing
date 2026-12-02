@@ -37,7 +37,7 @@ import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -123,7 +123,7 @@ class MerchantCallbackProcessorTest {
         );
     }
 
-    Order saveOrder(OrderStatus status, Merchant merchant, String merchantOrderId) {
+    Order saveOrder(OrderStatus status, ProviderAccount merchant, String merchantOrderId) {
         Client client = new Client();
         client.setId(UUID.randomUUID());
         client.setUsername("test" + client.getId());
@@ -147,7 +147,7 @@ class MerchantCallbackProcessorTest {
         return orderRepository.save(order);
     }
 
-    MerchantCallback saveCallback(Merchant merchant, String merchantOrderId, String status) {
+    MerchantCallback saveCallback(ProviderAccount merchant, String merchantOrderId, String status) {
         MerchantCallbackEvent event = new MerchantCallbackEvent();
         event.setMerchant(merchant);
         event.setMerchantOrderId(merchantOrderId);
@@ -177,7 +177,7 @@ class MerchantCallbackProcessorTest {
     })
     @DisplayName("Метод должен перевести ордер по КБ, привязать КБ к ордеру и отметить его обработанным.")
     void process_shouldRouteOrderAndMarkCallbackProcessed(String callbackStatus, OrderStatus expectedStatus,
-                                                          Merchant merchant, boolean byOrderId) {
+                                                          ProviderAccount merchant, boolean byOrderId) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
         MerchantCallback callback = saveCallback(merchant, byOrderId ? order.getId().toString() : merchantOrderId,
@@ -203,7 +203,7 @@ class MerchantCallbackProcessorTest {
             "CANCELED,DEORA"
     })
     @DisplayName("Метод не должен обрабатывать КБ, пока ордер в поиске реквизитов.")
-    void process_shouldSkipIfOrderInSearch(String callbackStatus, Merchant merchant) {
+    void process_shouldSkipIfOrderInSearch(String callbackStatus, ProviderAccount merchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.SEARCHING, merchant, merchantOrderId);
         MerchantCallback callback = saveCallback(merchant, merchantOrderId, callbackStatus);
@@ -227,9 +227,9 @@ class MerchantCallbackProcessorTest {
     @DisplayName("Метод должен обработать все необработанные КБ ордера в порядке поступления.")
     void process_shouldProcessCallbacksInOrder(String firstStatus, String secondStatus, OrderStatus expectedStatus) {
         String merchantOrderId = UUID.randomUUID().toString();
-        Order order = saveOrder(OrderStatus.NEW, Merchant.ALFA_TEAM, merchantOrderId);
-        MerchantCallback first = saveCallback(Merchant.ALFA_TEAM, merchantOrderId, firstStatus);
-        MerchantCallback second = saveCallback(Merchant.ALFA_TEAM, order.getId().toString(), secondStatus);
+        Order order = saveOrder(OrderStatus.NEW, ProviderAccount.ALFA_TEAM, merchantOrderId);
+        MerchantCallback first = saveCallback(ProviderAccount.ALFA_TEAM, merchantOrderId, firstStatus);
+        MerchantCallback second = saveCallback(ProviderAccount.ALFA_TEAM, order.getId().toString(), secondStatus);
 
         merchantCallbackProcessor.process(order.getId());
 
@@ -248,7 +248,7 @@ class MerchantCallbackProcessorTest {
     })
     @DisplayName("Метод должен создать инцидент об отклонённом переходе, отметить КБ обработанным и обработать остальные КБ.")
     void process_shouldCreateIncidentIfTransitionRejected(String rejectedStatus, OrderStatus expectedStatusTo,
-                                                          Merchant merchant) {
+                                                          ProviderAccount merchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
         MerchantCallback paid = saveCallback(merchant, merchantOrderId, "PAID");
@@ -283,7 +283,7 @@ class MerchantCallbackProcessorTest {
             "VERY_SUCCESS,DEORA"
     })
     @DisplayName("Метод должен создать инцидент по КБ с нераспознанным статусом, отметить его обработанным и обработать остальные КБ.")
-    void process_shouldCreateIncidentIfStatusNotResolved(String callbackStatus, Merchant merchant) {
+    void process_shouldCreateIncidentIfStatusNotResolved(String callbackStatus, ProviderAccount merchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
         MerchantCallback unknown = saveCallback(merchant, merchantOrderId, callbackStatus);
@@ -312,7 +312,7 @@ class MerchantCallbackProcessorTest {
             "Deadlock found,DEORA"
     })
     @DisplayName("Технический сбой на КБ должен откатить только этот КБ, создать инцидент и не мешать обработке остальных КБ.")
-    void process_shouldCreateIncidentAndContinueIfCallbackFailed(String message, Merchant merchant) {
+    void process_shouldCreateIncidentAndContinueIfCallbackFailed(String message, ProviderAccount merchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
         MerchantCallback failed = saveCallback(merchant, merchantOrderId, "DISPUTE");
@@ -346,7 +346,7 @@ class MerchantCallbackProcessorTest {
             "DETAILS_NOT_FOUND,PAID,ALFA_TEAM"
     })
     @DisplayName("Метод должен пропустить переход без инцидента и отметить КБ обработанным.")
-    void process_shouldSkipTransitionAndMarkProcessed(OrderStatus status, String callbackStatus, Merchant merchant) {
+    void process_shouldSkipTransitionAndMarkProcessed(OrderStatus status, String callbackStatus, ProviderAccount merchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(status, merchant, merchantOrderId);
         MerchantCallback callback = saveCallback(merchant, merchantOrderId, callbackStatus);
@@ -369,7 +369,7 @@ class MerchantCallbackProcessorTest {
             "EXTASY_PAY_QR_NSPK,EXTASY_PAY,CANCELED,CANCELED"
     })
     @DisplayName("Метод должен обработать КБ, пришедший под именем другого мерчанта семейства ордера.")
-    void process_shouldProcessCallbackOfMerchantFamily(Merchant merchant, Merchant callbackMerchant,
+    void process_shouldProcessCallbackOfMerchantFamily(ProviderAccount merchant, ProviderAccount callbackMerchant,
                                                        String callbackStatus, OrderStatus expectedStatus) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
@@ -392,7 +392,7 @@ class MerchantCallbackProcessorTest {
             "DEORA,ALFA_TEAM"
     })
     @DisplayName("Метод не должен трогать чужие и уже обработанные КБ.")
-    void process_shouldIgnoreForeignAndProcessedCallbacks(Merchant merchant, Merchant otherMerchant) {
+    void process_shouldIgnoreForeignAndProcessedCallbacks(ProviderAccount merchant, ProviderAccount otherMerchant) {
         String merchantOrderId = UUID.randomUUID().toString();
         Order order = saveOrder(OrderStatus.NEW, merchant, merchantOrderId);
         MerchantCallback otherMerchantCallback = saveCallback(otherMerchant, merchantOrderId, "PAID");
@@ -421,7 +421,7 @@ class MerchantCallbackProcessorTest {
     @DisplayName("Метод не должен обрабатывать КБ, если у ордера нет мерчанта.")
     void process_shouldSkipIfOrderHasNoMerchant(OrderStatus status, String callbackStatus) {
         Order order = saveOrder(status, null, null);
-        MerchantCallback callback = saveCallback(Merchant.ALFA_TEAM, order.getId().toString(), callbackStatus);
+        MerchantCallback callback = saveCallback(ProviderAccount.ALFA_TEAM, order.getId().toString(), callbackStatus);
 
         merchantCallbackProcessor.process(order.getId());
 

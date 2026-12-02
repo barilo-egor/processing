@@ -2,7 +2,7 @@ package net.rcetech.orders.status;
 
 import net.rcetech.meta.orders.OrderStatus;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.Optional;
 import java.util.Set;
@@ -10,9 +10,9 @@ import java.util.Set;
 @Component
 public class BucksPayOrderStatusResolver implements OrderStatusResolver {
     @Override
-    public Set<Merchant> getMerchants() {
+    public Set<ProviderAccount> getMerchants() {
         return Set.of(
-                Merchant.BUCKS_PAY, Merchant.BUCKS_PAY_SIM
+                ProviderAccount.BUCKS_PAY, ProviderAccount.BUCKS_PAY_SIM
         );
     }
 

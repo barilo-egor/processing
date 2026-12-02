@@ -21,7 +21,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -79,7 +79,7 @@ class MerchantCallbackControllerTest {
     })
     @DisplayName("Метод должен передать параметры в фильтр.")
     void get_shouldPassFilterParameters(UUID orderId,
-                                        Merchant merchant,
+                                        ProviderAccount merchant,
                                         String merchantOrderId,
                                         long createdAtFrom,
                                         long createdAtTo) throws Exception {
@@ -114,7 +114,7 @@ class MerchantCallbackControllerTest {
     }, nullValues = "null")
     @ParameterizedTest
     void get_shouldReturnJsonOfMerchantCallbackResponse(long id, long createdAt, Long processedAt, UUID orderId,
-                                                        Merchant merchant, String merchantOrderId, String status,
+                                                        ProviderAccount merchant, String merchantOrderId, String status,
                                                         String statusDescription
     ) throws Exception {
         MerchantCallbackResponse response = new MerchantCallbackResponse(

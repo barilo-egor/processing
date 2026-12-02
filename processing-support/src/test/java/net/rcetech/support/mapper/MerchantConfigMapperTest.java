@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 
@@ -51,10 +51,10 @@ class MerchantConfigMapperTest {
     }
 
     @Test
-    @DisplayName("Метод должен пропускать конфигурации с неизвестным Merchant в списке.")
+    @DisplayName("Метод должен пропускать конфигурации с неизвестным ProviderAccount в списке.")
     void merchantConfigsToList_shouldSkipUnknownAccounts() {
         FindAllApiMerchantConfigsResponseGrpc response = FindAllApiMerchantConfigsResponseGrpc.newBuilder()
-                .addConfigs(ApiMerchantConfigItemGrpc.newBuilder().setId(1L).setMerchant(Merchant.ALFA_TEAM.name()).build())
+                .addConfigs(ApiMerchantConfigItemGrpc.newBuilder().setId(1L).setMerchant(ProviderAccount.ALFA_TEAM.name()).build())
                 .addConfigs(ApiMerchantConfigItemGrpc.newBuilder().setId(2L).setMerchant("EXTASY_PAY_QR").build())
                 .addConfigs(ApiMerchantConfigItemGrpc.newBuilder().setId(3L).setMerchant("FUTURE_PROVIDER").build())
                 .build();
@@ -62,11 +62,11 @@ class MerchantConfigMapperTest {
         List<MerchantConfigResponseDTO> result = mapper.merchantConfigsToList(response);
 
         assertThat(result).hasSize(1);
-        assertThat(result.getFirst().merchant()).isEqualTo(Merchant.ALFA_TEAM);
+        assertThat(result.getFirst().merchant()).isEqualTo(ProviderAccount.ALFA_TEAM);
     }
 
     @Test
-    @DisplayName("Метод должен возвращать null для поля merchant при неизвестном Merchant.")
+    @DisplayName("Метод должен возвращать null для поля merchant при неизвестном ProviderAccount.")
     void grpcToDto_shouldReturnNullMerchantWhenUnknown() {
         ApiMerchantConfigItemGrpc item = ApiMerchantConfigItemGrpc.newBuilder()
                 .setId(5L)

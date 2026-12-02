@@ -1,7 +1,7 @@
 package net.rcetech.meta.support.dto;
 
 import net.rcetech.meta.serialize.InstantToMillisSerializer;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.time.Instant;
@@ -12,7 +12,7 @@ public record MerchantHistoryResponse(
         String initiatorApp,
         @JsonSerialize(using = InstantToMillisSerializer.class)
         Instant createdAt,
-        Merchant merchant,
+        ProviderAccount merchant,
         String merchantOrderId,
         Integer requestedAmount,
         Integer merchantAmount,

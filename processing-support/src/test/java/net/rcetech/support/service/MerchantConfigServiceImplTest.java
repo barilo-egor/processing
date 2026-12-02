@@ -15,7 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,13 +41,13 @@ class MerchantConfigServiceImplTest {
 
     private Long configId;
 
-    private Merchant testMerchant;
+    private ProviderAccount testMerchant;
 
     @BeforeEach
     void setUp() {
         ownerId = UUID.randomUUID();
         configId = 42L;
-        testMerchant = Merchant.values()[0];
+        testMerchant = ProviderAccount.values()[0];
     }
 
     @Test

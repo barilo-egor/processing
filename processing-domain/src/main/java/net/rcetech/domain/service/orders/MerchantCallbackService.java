@@ -10,7 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tgb.cryptoexchange.commons.enums.MerchantFamily;
+import tgb.cryptoexchange.commons.enums.Provider;
 
 import java.time.Instant;
 import java.util.List;
@@ -48,7 +48,7 @@ public class MerchantCallbackService {
                 .filter(Objects::nonNull)
                 .toList();
         return merchantCallbackRepository.findAllByMerchantInAndMerchantOrderIdInAndProcessedAtIsNullOrderByCreatedAtAscIdAsc(
-                MerchantFamily.of(order.getMerchant()).getMerchants(), merchantOrderIds);
+                Provider.of(order.getMerchant()).getAccounts(), merchantOrderIds);
     }
 
     @Transactional(readOnly = true)

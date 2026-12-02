@@ -31,7 +31,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.List;
@@ -99,7 +99,7 @@ class OrderServiceTest {
             order.setAmount(5000);
         }
         if (order.getMerchant() == null) {
-            order.setMerchant(Merchant.ALFA_TEAM);
+            order.setMerchant(ProviderAccount.ALFA_TEAM);
         }
         if (order.getMerchantOrderId() == null) {
             order.setMerchantOrderId(UUID.randomUUID().toString());
@@ -441,13 +441,13 @@ class OrderServiceTest {
     })
     @ParameterizedTest
     @DisplayName("Метод должен вернуть ордера, отфильтрованные по мерчанту.")
-    void findAll_shouldReturnOrderByMerchant(Merchant merchant) {
+    void findAll_shouldReturnOrderByMerchant(ProviderAccount merchant) {
         Client client = getDummyClient();
         Order order = new Order();
         order.setMerchant(merchant);
         fillFields(order, client);
         Order nonTargetOrder = new Order();
-        nonTargetOrder.setMerchant(Merchant.ONLY_PAYS);
+        nonTargetOrder.setMerchant(ProviderAccount.ONLY_PAYS);
         fillFields(nonTargetOrder, client);
         orderRepository.save(order);
         orderRepository.save(nonTargetOrder);
@@ -758,7 +758,7 @@ class OrderServiceTest {
     })
     @ParameterizedTest
     @DisplayName("Ордера разных мерчантов с одинаковым идентификатором ордера мерчанта должны сохраняться.")
-    void save_shouldSaveSameMerchantOrderIdForDifferentMerchants(Merchant first, Merchant second,
+    void save_shouldSaveSameMerchantOrderIdForDifferentMerchants(ProviderAccount first, ProviderAccount second,
                                                                  String merchantOrderId) {
         Client client = getDummyClient();
 
@@ -774,7 +774,7 @@ class OrderServiceTest {
     })
     @ParameterizedTest
     @DisplayName("Должен быть брошен DataIntegrityViolationException, если у мерчанта уже есть ордер с таким же идентификатором.")
-    void save_shouldThrowIfMerchantOrderIdDuplicated(Merchant merchant, String merchantOrderId) {
+    void save_shouldThrowIfMerchantOrderIdDuplicated(ProviderAccount merchant, String merchantOrderId) {
         Client client = getDummyClient();
         orderRepository.saveAndFlush(merchantOrder(client, merchant, merchantOrderId));
         Order duplicate = merchantOrder(client, merchant, merchantOrderId);
@@ -901,7 +901,7 @@ class OrderServiceTest {
         return order;
     }
 
-    private Order merchantOrder(Client client, Merchant merchant, String merchantOrderId) {
+    private Order merchantOrder(Client client, ProviderAccount merchant, String merchantOrderId) {
         Order order = new Order();
         order.setMerchant(merchant);
         order.setMerchantOrderId(merchantOrderId);

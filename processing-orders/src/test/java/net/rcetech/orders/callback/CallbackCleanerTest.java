@@ -27,7 +27,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -110,7 +110,7 @@ class CallbackCleanerTest {
                 .createdAt(createdAt)
                 .processedAt(processed ? createdAt.plusSeconds(5) : null)
                 .order(withOrder ? saveOrder() : null)
-                .merchant(Merchant.ALFA_TEAM)
+                .merchant(ProviderAccount.ALFA_TEAM)
                 .merchantOrderId(UUID.randomUUID().toString())
                 .status("SUCCESS")
                 .build());
@@ -135,7 +135,7 @@ class CallbackCleanerTest {
         order.setInternalId(UUID.randomUUID().toString());
         order.setStatus(OrderStatus.SUCCESS);
         order.setAmount(5000);
-        order.setMerchant(Merchant.ALFA_TEAM);
+        order.setMerchant(ProviderAccount.ALFA_TEAM);
         order.setMerchantOrderId(UUID.randomUUID().toString());
         order.setMethod(RequestMethod.CARD);
         order.setDetails("1234 1234 1234 1234");

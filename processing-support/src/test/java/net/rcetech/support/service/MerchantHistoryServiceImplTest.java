@@ -19,7 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.net.ConnectException;
 import java.time.Instant;
@@ -55,7 +55,7 @@ class MerchantHistoryServiceImplTest {
 
         var expectedDtoList = List.of(
                 new MerchantHistoryResponse(
-                        "op-1", "act-1", "proc", Instant.now(), Merchant.ALFA_TEAM,
+                        "op-1", "act-1", "proc", Instant.now(), ProviderAccount.ALFA_TEAM,
                         "order-1", 1000, 1000, "CARD", "details"
                 )
         );

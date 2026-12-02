@@ -49,7 +49,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.wiremock.spring.EnableWireMock;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -766,7 +766,7 @@ class CallbackDispatcherTest {
         order.setInternalId(UUID.randomUUID().toString());
         order.setStatus(status);
         order.setAmount(5000);
-        order.setMerchant(Merchant.ALFA_TEAM);
+        order.setMerchant(ProviderAccount.ALFA_TEAM);
         order.setMerchantOrderId(UUID.randomUUID().toString());
         order.setMethod(RequestMethod.CARD);
         order.setDetails("1234 1234 1234 1234");

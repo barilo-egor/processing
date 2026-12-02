@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,10 +27,10 @@ class OrderStatusResolverTest {
     @Test
     @DisplayName("Для каждого мерчанта должен присуствовать бин резолвера статуса.")
     void shouldPresentAllMerchants() {
-        List<Merchant> actual = new ArrayList<>();
+        List<ProviderAccount> actual = new ArrayList<>();
         for (OrderStatusResolver resolver : resolvers) {
             actual.addAll(resolver.getMerchants());
         }
-        assertThat(actual).containsExactlyInAnyOrder(Merchant.values());
+        assertThat(actual).containsExactlyInAnyOrder(ProviderAccount.values());
     }
 }

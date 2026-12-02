@@ -9,7 +9,7 @@ import net.rcetech.grpc.generated.UpdateApiMerchantConfigItemGrpc;
 import net.rcetech.meta.support.dto.MerchantConfigResponseDTO;
 import net.rcetech.meta.support.dto.MerchantConfigUpdateDTO;
 import org.springframework.stereotype.Component;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 
@@ -21,7 +21,7 @@ import java.util.List;
 public class MerchantConfigMapper {
 
     /**
-     * Преобразует ответ FindAll в список DTO, пропуская конфигурации с неизвестным {@link Merchant}.
+     * Преобразует ответ FindAll в список DTO, пропуская конфигурации с неизвестным {@link ProviderAccount}.
      *
      * @param response gRPC-ответ со списком конфигураций
      * @return список DTO конфигураций
@@ -52,12 +52,12 @@ public class MerchantConfigMapper {
         );
     }
 
-    private Merchant parseMerchant(String merchantName) {
+    private ProviderAccount parseMerchant(String merchantName) {
         if (merchantName == null || merchantName.isBlank()) {
             return null;
         }
         try {
-            return Merchant.valueOf(merchantName);
+            return ProviderAccount.valueOf(merchantName);
         } catch (IllegalArgumentException e) {
             log.warn("Пропущен неизвестный мерчант из gRPC ответа merchant-details: {}", merchantName);
             return null;

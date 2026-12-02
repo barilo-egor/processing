@@ -27,7 +27,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -76,7 +76,7 @@ class MerchantCallbackServiceTest {
             merchantCallback.setCreatedAt(Instant.now());
         }
         if (Objects.isNull(merchantCallback.getMerchant())) {
-            merchantCallback.setMerchant(Merchant.ALFA_TEAM);
+            merchantCallback.setMerchant(ProviderAccount.ALFA_TEAM);
         }
         if (Objects.isNull(merchantCallback.getMerchantOrderId())) {
             merchantCallback.setMerchantOrderId(UUID.randomUUID().toString());
@@ -112,7 +112,7 @@ class MerchantCallbackServiceTest {
             order.setAmount(5000);
         }
         if (order.getMerchant() == null) {
-            order.setMerchant(Merchant.ALFA_TEAM);
+            order.setMerchant(ProviderAccount.ALFA_TEAM);
         }
         if (order.getMerchantOrderId() == null) {
             order.setMerchantOrderId(UUID.randomUUID().toString());
@@ -141,7 +141,7 @@ class MerchantCallbackServiceTest {
     }, nullValues = "null")
     @DisplayName("Метод должен сохранить КБ без ордера и без отметки об обработке.")
     void save_shouldSaveCallbackWithoutOrder(String merchantOrderId, String status, String statusDescription,
-                                             Merchant merchant) {
+                                             ProviderAccount merchant) {
         MerchantCallbackEvent event = new MerchantCallbackEvent();
         event.setMerchantOrderId(merchantOrderId);
         event.setStatus(status);
@@ -268,7 +268,7 @@ class MerchantCallbackServiceTest {
             "ALFA_TEAM", "EVO_PAY"
     })
     @DisplayName("Метод должен найти КБ по мерчанту ордера.")
-    void findAll_shouldFindCallbackByMerchant(Merchant merchant) {
+    void findAll_shouldFindCallbackByMerchant(ProviderAccount merchant) {
         Client client = getDummyClient();
         MerchantCallback targetCallback = new MerchantCallback();
         targetCallback.setMerchant(merchant);
@@ -277,7 +277,7 @@ class MerchantCallbackServiceTest {
         fillFields(targetCallback);
         merchantCallbackRepository.save(targetCallback);
         MerchantCallback callback = new MerchantCallback();
-        callback.setMerchant(Merchant.ASGARD);
+        callback.setMerchant(ProviderAccount.ASGARD);
         Order order = getDummyOrder(client);
         callback.setOrder(order);
         fillFields(callback);

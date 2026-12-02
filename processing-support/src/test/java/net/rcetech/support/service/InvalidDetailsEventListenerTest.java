@@ -12,7 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import tgb.cryptoexchange.commons.enums.Merchant;
+import tgb.cryptoexchange.commons.enums.ProviderAccount;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,12 +41,12 @@ class InvalidDetailsEventListenerTest {
         listener = new InvalidDetailsEventListener(merchantConfigService, eventPublisher);
     }
 
-    private InvalidDetailsReceivedEvent event(Merchant merchant) {
+    private InvalidDetailsReceivedEvent event(ProviderAccount merchant) {
         return new InvalidDetailsReceivedEvent(ORDER_ID, CLIENT_ID, merchant, "58213", RequestMethod.CARD,
                 "реквизиты переданы ссылкой", 1_791_100_000_000L);
     }
 
-    private InvalidMerchantDetailsEvent incident(Merchant merchant, String result) {
+    private InvalidMerchantDetailsEvent incident(ProviderAccount merchant, String result) {
         return new InvalidMerchantDetailsEvent(ORDER_ID, CLIENT_ID, merchant, "реквизиты переданы ссылкой", result,
                 1_791_100_000_000L);
     }
@@ -55,25 +55,25 @@ class InvalidDetailsEventListenerTest {
     @DisplayName("Слушатель должен отключить мерчанта клиенту и создать инцидент.")
     void invalidDetailsReceived_shouldDisableMerchantAndCreateIncident() {
         when(merchantConfigService.findAll(CLIENT_ID)).thenReturn(List.of(
-                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS"),
-                new MerchantConfigResponseDTO(2L, true, Merchant.PAYSCROW_TRANSGRAN, 5000, 1, 2, "RUB", "PAYSCROW")));
+                new MerchantConfigResponseDTO(1L, true, ProviderAccount.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS"),
+                new MerchantConfigResponseDTO(2L, true, ProviderAccount.PAYSCROW_TRANSGRAN, 5000, 1, 2, "RUB", "PAYSCROW")));
 
-        listener.invalidDetailsReceived(event(Merchant.PAYSCROW_TRANSGRAN));
+        listener.invalidDetailsReceived(event(ProviderAccount.PAYSCROW_TRANSGRAN));
 
         verify(merchantConfigService).update(2L, new MerchantConfigUpdateDTO(false, null, null, null, null), null, null);
-        verify(eventPublisher).publishEvent(incident(Merchant.PAYSCROW_TRANSGRAN, "мерчант отключён"));
+        verify(eventPublisher).publishEvent(incident(ProviderAccount.PAYSCROW_TRANSGRAN, "мерчант отключён"));
     }
 
     @Test
     @DisplayName("Если настройки мерчанта у клиента нет, слушатель должен создать инцидент без отключения.")
     void invalidDetailsReceived_shouldCreateIncidentIfConfigNotFound() {
         when(merchantConfigService.findAll(CLIENT_ID)).thenReturn(List.of(
-                new MerchantConfigResponseDTO(1L, true, Merchant.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS")));
+                new MerchantConfigResponseDTO(1L, true, ProviderAccount.ONLY_PAYS, 5000, 1, 1, "RUB", "ONLY_PAYS")));
 
-        listener.invalidDetailsReceived(event(Merchant.PAYSCROW_TRANSGRAN));
+        listener.invalidDetailsReceived(event(ProviderAccount.PAYSCROW_TRANSGRAN));
 
         verify(merchantConfigService, never()).update(anyLong(), any(), any(), any());
-        verify(eventPublisher).publishEvent(incident(Merchant.PAYSCROW_TRANSGRAN,
+        verify(eventPublisher).publishEvent(incident(ProviderAccount.PAYSCROW_TRANSGRAN,
                 "настройка мерчанта у клиента не найдена"));
     }
 
@@ -82,9 +82,9 @@ class InvalidDetailsEventListenerTest {
     void invalidDetailsReceived_shouldCreateIncidentIfDisableFailed() {
         when(merchantConfigService.findAll(CLIENT_ID)).thenThrow(new IllegalStateException("gRPC service error"));
 
-        listener.invalidDetailsReceived(event(Merchant.PAYSCROW_TRANSGRAN));
+        listener.invalidDetailsReceived(event(ProviderAccount.PAYSCROW_TRANSGRAN));
 
-        verify(eventPublisher).publishEvent(incident(Merchant.PAYSCROW_TRANSGRAN,
+        verify(eventPublisher).publishEvent(incident(ProviderAccount.PAYSCROW_TRANSGRAN,
                 "отключить мерчанта не удалось (gRPC service error)"));
     }
 
